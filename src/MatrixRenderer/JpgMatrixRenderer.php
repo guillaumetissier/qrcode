@@ -4,8 +4,18 @@ namespace ThePhpGuild\Qrcode\MatrixRenderer;
 
 class JpgMatrixRenderer extends AbstractMatrixRenderer
 {
-    public function render()
+    public function __construct(private readonly ImageCreator $imageCreator)
+    {}
+
+    public function render(): void
     {
-        // TODO: Implement render() method.
+        $image = $this->imageCreator->create($this->getMatrix(), $this->getScale());
+        if (!$this->getFilename()) {
+            header('Content-Type: image/jpeg');
+            imagejpeg($image);
+        } else {
+            imagejpeg($image, $this->getFilename());
+        }
+        imagedestroy($image);
     }
 }
