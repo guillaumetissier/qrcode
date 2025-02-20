@@ -4,7 +4,6 @@ namespace Tests\MatrixRenderer\Painter;
 
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\TestCase;
-use ThePhpGuild\QrCode\Exception\ImageNotCreatedException;
 use ThePhpGuild\QrCode\Exception\NoDataException;
 use ThePhpGuild\QrCode\MatrixRenderer\Painter\ImagePainter;
 use ThePhpGuild\QrCode\MatrixRenderer\Canvas\Image;
