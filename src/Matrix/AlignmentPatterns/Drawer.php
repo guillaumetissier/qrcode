@@ -12,7 +12,6 @@ class Drawer extends AbstractPatternDrawer
 
     public function __construct(private readonly Positions $positions)
     {
-
     }
 
     public function setVersion(?Version $version): self
@@ -30,14 +29,13 @@ class Drawer extends AbstractPatternDrawer
 
         $alignmentPositions = $this->positions->getPositions();
 
-        foreach ($alignmentPositions as $coordinates) {
-            [$x, $y] = $coordinates;
-            for ($i = -2; $i <= 2; $i++) {
-                for ($j = -2; $j <= 2; $j++) {
+        foreach ($alignmentPositions as [$centerX, $centerY]) {
+            for ($x = -2; $x <= 2; $x++) {
+                for ($y = -2; $y <= 2; $y++) {
                     $this->matrix->set(
-                        $x + $i,
-                        $y + $j,
-                        (abs($i) == 2 || abs($j) == 2 || ($i == 0 && $j == 0))
+                        $centerX + $x,
+                        $centerY + $y,
+                        (abs($x) == 2 || abs($y) == 2 || ($x == 0 && $y == 0))
                     );
                 }
             }
