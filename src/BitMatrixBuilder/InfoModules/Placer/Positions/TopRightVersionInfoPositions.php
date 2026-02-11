@@ -9,7 +9,7 @@ use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 
-class TopRightVersionInfoPositions extends AbstractInfoModulePositions
+final class TopRightVersionInfoPositions extends AbstractInfoModulePositions
 {
     /**
      * ISO/IEC 18004:2000(E) - 8.10 - p.55
