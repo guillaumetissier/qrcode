@@ -12,7 +12,10 @@ use Guillaumetissier\QrCode\Exception\MissingInfoException;
 class BottomLeftVersionInfoPositions extends AbstractInfoModulePositions
 {
     /**
-     * ISO/IEC 18004:2000(E) - 8.10 - p.55
+     * Version information block above the bottom-left finder pattern (3 rows x 6 columns), in the order of
+     * the 18-bit version information string, most significant bit (bit 17) first
+     * (ISO/IEC 18004:2015 §7.10): bit i is in row size-11 + i % 3 and column i / 3,
+     * i.e. the transpose of the top-right block.
      *
      * @return Generator<Position>
      *
@@ -21,14 +24,13 @@ class BottomLeftVersionInfoPositions extends AbstractInfoModulePositions
     public function positions(): Generator
     {
         $version = $this->version();
-        if ($version < Version::V07) {
-            return null;
+        if ($version->value < Version::V07->value) {
+            return;
         }
 
-        for ($col = 0; $col <= 5; $col++) {
-            for ($row = 10; $row >= 8; $row--) {
-                yield Position::fromBottomLeft($col, $row, $version->size());
-            }
+        $rowOffset = $version->size() - 11;
+        for ($bit = 17; $bit >= 0; $bit--) {
+            yield Position::fromTopLeft(intdiv($bit, 3), $rowOffset + $bit % 3);
         }
     }
 }
