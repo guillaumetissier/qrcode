@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 class ImagePainterTest extends TestCase
 {
-    private CanvasInterface $canvas;
+    private CanvasInterface&MockObject $canvas;
     private ImagePainter $painter;
 
     protected function setUp(): void
