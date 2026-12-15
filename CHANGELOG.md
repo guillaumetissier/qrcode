@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions workflow running PHPUnit (PHP 8.2 to 8.5, highest and lowest dependencies),
   PHPStan and PHP_CodeSniffer on every pull request and on pushes to `main`.
 
+### Fixed
+- Tests: PHPStan errors (mocks typed as `Interface&MockObject`, `BitMatrixMaskerTest::createMasker()`
+  now injects the logger it is given) and lines longer than 120 characters (PSR-12).
+
 ## [0.5.0] - 2026-12-15
 
 ### Changed
