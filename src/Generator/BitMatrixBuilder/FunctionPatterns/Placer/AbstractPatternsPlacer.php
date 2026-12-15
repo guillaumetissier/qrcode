@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Guillaumetissier\QrCode\Generator\BitMatrixBuilder\FunctionPatterns\Placer;
+
+use Generator;
+use Guillaumetissier\QrCode\Common\BitMatrix;
+use Guillaumetissier\QrCode\Spec\NonDataPositionsInterface;
+use Guillaumetissier\QrCode\Spec\FunctionPatternPositions\PatternPositionsInterface;
+use Guillaumetissier\QrCode\Common\Position;
+use Guillaumetissier\QrCode\Common\VersionDependentTrait;
+use Guillaumetissier\QrCode\Exception\MissingInfoException;
+
+abstract class AbstractPatternsPlacer implements PatternPlacerInterface
+{
+    use VersionDependentTrait;
+
+    public function __construct(private readonly PatternPositionsInterface $positions)
+    {
+    }
+
+    abstract public function place(
+        BitMatrix $matrix,
+        NonDataPositionsInterface $functionPatternPositions
+    ): void;
+
+    /**
+     * @return Generator<Position>
+     *
+     * @throws MissingInfoException
+     */
+    protected function positions(): Generator
+    {
+        $version = $this->version();
+
+        return $this->positions->withVersion($version)->positions();
+    }
+}
