@@ -29,9 +29,6 @@ final class FactoryTest extends TestCase
     public static function dataCreatePatternPlacer(): \Generator
     {
         yield [FunctionPatternType::ALIGNMENT_PATTERNS, P\AlignmentPatternsPlacer::class];
-        yield [FunctionPatternType::BOTTOM_EXTENSION_PATTERNS, P\BottomExtensionPatternsPlacer::class];
-        yield [FunctionPatternType::BOTTOM_RIGHT_EXTENSION_PATTERNS, P\BottomRightExtensionPatternsPlacer::class];
-        yield [FunctionPatternType::RIGHT_EXTENSION_PATTERNS, P\RightExtensionPatternsPlacer::class];
         yield [FunctionPatternType::POSITION_DETECTION_PATTERNS, P\PositionDetectionPatternsPlacer::class];
         yield [FunctionPatternType::HORIZONTAL_TIMING_PATTERNS, P\TimingPatternsPlacer::class];
         yield [FunctionPatternType::VERTICAL_TIMING_PATTERNS, P\TimingPatternsPlacer::class];

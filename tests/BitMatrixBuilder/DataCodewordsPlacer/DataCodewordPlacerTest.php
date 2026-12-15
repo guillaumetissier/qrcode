@@ -8,6 +8,7 @@ use Guillaumetissier\QrCode\BitMatrixBuilder\BitMatrixCreator\BitMatrix;
 use Guillaumetissier\QrCode\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPlacer;
 use Guillaumetissier\QrCode\BitMatrixBuilder\FunctionPatterns\NonDataPositions;
 use Guillaumetissier\QrCode\Common\Position;
+use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use PHPUnit\Framework\TestCase;
 
@@ -143,8 +144,7 @@ final class DataCodewordPlacerTest extends TestCase
             '12345678901234567890123456789012345678901234567890' .
             '12345678901234567890123456789012345678901234567890' .
             '12345678901234567890123456789012345678901234567890' .
-            '12345678901234567890123456789012345678901234567890' .
-            '12345678901234567890123456789012345678901234567890',
+            '1234567890123456789012345',
 
             '.....6.5476547654765.....' . PHP_EOL .
             '.....7.3298329832984.....' . PHP_EOL .
@@ -172,6 +172,44 @@ final class DataCodewordPlacerTest extends TestCase
             '.....4.983298329832438743' . PHP_EOL .
             '.....5.765476547654210921' . PHP_EOL,
         ];
+
+        // 420 data modules for 400 data bits: the 20 last modules are remainder bits (0)
+        yield [
+            21,
+            [],
+            str_repeat('1', 400),
+
+            '111111.11111111111111' . PHP_EOL .
+            '111111.11111111111111' . PHP_EOL .
+            '111111.11111111111111' . PHP_EOL .
+            '111111.11111111111111' . PHP_EOL .
+            '111111.11111111111111' . PHP_EOL .
+            '111111.11111111111111' . PHP_EOL .
+            '111111.11111111111111' . PHP_EOL .
+            '111111.11111111111111' . PHP_EOL .
+            '111111.11111111111111' . PHP_EOL .
+            '111111.11111111111111' . PHP_EOL .
+            '111111.11111111111111' . PHP_EOL .
+            '001111.11111111111111' . PHP_EOL .
+            '001111.11111111111111' . PHP_EOL .
+            '001111.11111111111111' . PHP_EOL .
+            '001111.11111111111111' . PHP_EOL .
+            '001111.11111111111111' . PHP_EOL .
+            '001111.11111111111111' . PHP_EOL .
+            '001111.11111111111111' . PHP_EOL .
+            '001111.11111111111111' . PHP_EOL .
+            '001111.11111111111111' . PHP_EOL .
+            '001111.11111111111111' . PHP_EOL,
+        ];
+    }
+
+    public function testPlaceThrowsWhenDataDoesNotFit(): void
+    {
+        // 420 data modules for 421 data bits
+        $this->expectException(DataTooVoluminous::class);
+        DataCodewordPlacer::create()
+            ->withData($this->mockBitString(str_repeat('1', 421)))
+            ->place(BitMatrix::empty(21), NonDataPositions::empty());
     }
 
     private function mockBitString(string $value): BitStringInterface
