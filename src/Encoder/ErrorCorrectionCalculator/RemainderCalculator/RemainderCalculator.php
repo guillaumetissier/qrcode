@@ -16,6 +16,8 @@ use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 
 final class RemainderCalculator implements RemainderCalculatorInterface
 {
+    private const BITS_PER_CODEWORD = 8;
+
     private ?PolynomialInterface $generatorPolynomial = null;
 
     public static function create(?IOLoggerInterface $logger = null): self
@@ -42,7 +44,13 @@ final class RemainderCalculator implements RemainderCalculatorInterface
             throw MissingInfoException::missingInfo('generatorPolynomial', self::class);
         }
 
-        $dataPolynomial = $this->polynomialConverter->fromBitString($dataBitString);
+        // ISO/IEC 18004:2015 §7.5.2: the EC codewords are the remainder of D(x)·x^n divided by g(x),
+        // where n is the number of EC codewords (the degree of the generator polynomial)
+        $numEcCodewords = $this->generatorPolynomial->degree();
+        $ecBitCount = $numEcCodewords * self::BITS_PER_CODEWORD;
+        $dataPolynomial = $this->polynomialConverter->fromBinaryString(
+            $dataBitString->toString() . str_repeat('0', $ecBitCount)
+        );
         $remainder = $dataPolynomial->mod($this->generatorPolynomial);
 
         $this->logger?->output(
@@ -50,6 +58,9 @@ final class RemainderCalculator implements RemainderCalculatorInterface
             ['class' => self::class]
         );
 
-        return $this->polynomialConverter->toBitString($remainder);
+        // leading zero coefficients of the remainder are still EC codewords: always return n codewords
+        return BitStringImmutable::fromString(
+            str_pad($this->polynomialConverter->toBinaryString($remainder), $ecBitCount, '0', STR_PAD_LEFT)
+        );
     }
 }
