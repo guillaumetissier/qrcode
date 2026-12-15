@@ -276,7 +276,7 @@ class PdfDocumentTest extends TestCase
 
         // startxref gives the offset of the xref table
         $this->assertSame(1, preg_match('/startxref\n(\d+)\n%%EOF\n$/', $content, $matches));
-        $xrefOffset = (int)$matches[1];
+        $xrefOffset = (int)($matches[1] ?? -1);
         $this->assertSame("xref\n0 6\n", substr($content, $xrefOffset, 9));
 
         // each in-use entry gives the offset of its object
