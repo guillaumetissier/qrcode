@@ -48,6 +48,8 @@ final class BitMatrixBuilderTest extends TestCase
             'version 1' => ['HELLO WORLD', ErrorCorrectionLevel::MEDIUM, 1],
             'version 9' => [str_repeat('a', 200), ErrorCorrectionLevel::LOW, 9],
             'version 14' => [str_repeat('x', 250), ErrorCorrectionLevel::QUARTILE, 14],
+            'version 27' => [str_repeat('7', 1500), ErrorCorrectionLevel::HIGH, 27],
+            'version 40' => [str_repeat('a', 2900), ErrorCorrectionLevel::LOW, 40],
         ];
     }
 }
