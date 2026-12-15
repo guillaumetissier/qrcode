@@ -7,11 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-15
+
 ### Added
 - GitHub Actions workflow running PHPUnit (PHP 8.2 to 8.5, highest and lowest dependencies),
   PHPStan and PHP_CodeSniffer on every pull request and on pushes to `main`.
 
 ### Fixed
+- Format information bits were placed in reverse order (ISO/IEC 18004:2015 §7.9.1): the most
+  significant bit (bit 14) now goes in row 8, column 0 and in column 8, row size-1, and bit 0 in
+  column 8, row 0 and in row 8, column size-1. Decoders read a wrong error correction level and mask.
+- Version information bits were placed in reverse order (ISO/IEC 18004:2015 §7.10): bit 0 now goes
+  in row 0, column size-11 (top-right block) and in column 0, row size-11 (bottom-left block), and
+  bit 17 in row 5, column size-9 and in column 5, row size-9.
+- The bottom-left version information block was placed for versions 1 to 6 too (an enum compared
+  with `<`, which is always false); it is now placed from version 7 only.
+- Tests: `HorizontalFormatInfoPositionsTest` tested `HorizontalTimingPatternPositions` instead of
+  `HorizontalFormatInfoPositions`.
 - Tests: PHPStan errors (mocks typed as `Interface&MockObject`, `BitMatrixMaskerTest::createMasker()`
   now injects the logger it is given) and lines longer than 120 characters (PSR-12).
 

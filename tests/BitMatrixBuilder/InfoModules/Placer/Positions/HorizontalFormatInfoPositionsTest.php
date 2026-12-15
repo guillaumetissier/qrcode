@@ -2,57 +2,48 @@
 
 namespace Guillaumetissier\QrCode\Tests\BitMatrixBuilder\InfoModules\Placer\Positions;
 
-use Guillaumetissier\QrCode\BitMatrixBuilder\FunctionPatterns\Placer\Positions\HorizontalTimingPatternPositions;
+use Guillaumetissier\QrCode\BitMatrixBuilder\InfoModules\Placer\Positions\HorizontalFormatInfoPositions;
 use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Enums\Version;
-use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class HorizontalFormatInfoPositionsTest extends TestCase
 {
-    private HorizontalTimingPatternPositions $moduleInfoPositions;
-
-    public function setUp(): void
+    /**
+     * @param list<Position> $expectedPositions positions of format information bits 14 to 0
+     */
+    #[DataProvider('dataPositions')]
+    public function testPositions(Version $version, array $expectedPositions): void
     {
-        $this->moduleInfoPositions = new HorizontalTimingPatternPositions();
+        $positions = (new HorizontalFormatInfoPositions())->withVersion($version)->positions();
+
+        $this->assertEquals($expectedPositions, iterator_to_array($positions, false));
     }
 
     /**
-     * @param Version $version
-     * @param list<Position> $expectedPositions
+     * ISO/IEC 18004:2015 §7.9.1, row 8: bit i (i = 0 to 7) is in column size-1-i,
+     * bit 8 in column 7 and bit i (i = 9 to 14) in column 14-i.
      *
-     * @dataProvider dataPositions
-     *
-     * @throws MissingInfoException
+     * @return array<string, array{Version, list<Position>}>
      */
-    public function testPositions(Version $version, array $expectedPositions): void
+    public static function dataPositions(): array
     {
-        $p = 0;
-        foreach ($this->moduleInfoPositions->withVersion($version)->positions() as $position) {
-            $this->assertEquals($expectedPositions[$p], $position);
-            $p++;
+        $data = [];
+        foreach ([Version::V01, Version::V07, Version::V40] as $version) {
+            $size = $version->size();
+            $positions = [];
+            for ($bit = 14; $bit >= 0; $bit--) {
+                $col = match (true) {
+                    $bit <= 7 => $size - 1 - $bit,
+                    $bit === 8 => 7,
+                    default => 14 - $bit,
+                };
+                $positions[] = Position::fromTopLeft($col, 8);
+            }
+            $data["version {$version->value}"] = [$version, $positions];
         }
-    }
 
-    public static function dataPositions(): \Generator
-    {
-        $positions = [
-            Position::fromTopLeft(0, 6), Position::fromTopLeft(1, 6), Position::fromTopLeft(2, 6),
-            Position::fromTopLeft(3, 6), Position::fromTopLeft(4, 6), Position::fromTopLeft(5, 6),
-            Position::fromTopLeft(6, 6), Position::fromTopLeft(7, 6), Position::fromTopLeft(8, 6),
-            Position::fromTopLeft(9, 6), Position::fromTopLeft(10, 6), Position::fromTopLeft(11, 6),
-            Position::fromTopLeft(12, 6), Position::fromTopLeft(13, 6), Position::fromTopLeft(14, 6),
-            Position::fromTopLeft(15, 6), Position::fromTopLeft(16, 6),
-        ];
-
-        foreach (Version::all() as $version) {
-            $i = count($positions);
-            $positions[] = Position::fromTopLeft($i, 6);
-            $positions[] = Position::fromTopLeft($i + 1, 6);
-            $positions[] = Position::fromTopLeft($i + 2, 6);
-            $positions[] = Position::fromTopLeft($i + 3, 6);
-
-            yield [$version, $positions];
-        }
+        return $data;
     }
 }
