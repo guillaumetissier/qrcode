@@ -5,8 +5,8 @@ namespace Guillaumetissier\QrCode\Tests\BitMatrixPainter\Canvas;
 use Guillaumetissier\QrCode\BitMatrixPainter\Canvas\PdfDocument;
 use Guillaumetissier\QrCode\Commands\Output\OutputOptionsInterface;
 use Guillaumetissier\QrCode\Exception\ColorException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TCPDF;
 
 class PdfDocumentTest extends TestCase
 {
@@ -39,7 +39,8 @@ class PdfDocumentTest extends TestCase
         $pdf = PdfDocument::createA4();
 
         $this->assertInstanceOf(PdfDocument::class, $pdf);
-        $this->assertInstanceOf(TCPDF::class, $pdf->getPdf());
+        // A4 = 210 x 297 mm = 595.2756 x 841.8898 pt
+        $this->assertStringContainsString('/MediaBox [0 0 595.2756 841.8898]', $pdf->render());
     }
 
     public function testCreateLetter(): void
@@ -219,13 +220,71 @@ class PdfDocumentTest extends TestCase
         $this->assertGreaterThan(1000, filesize($filename)); // PDF should have reasonable size
     }
 
-    public function testGetPdfReturnsInstanceOfTCPDF(): void
+    /**
+     * @param list<array{string, int, int, int, int}> $rectangles
+     */
+    #[DataProvider('dataRender')]
+    public function testRender(array $rectangles, string $expectedStream): void
     {
         $pdf = PdfDocument::createA4();
+        $pdf->addColorToPalette('red', 255, 0, 0);
+        foreach ($rectangles as [$color, $x1, $y1, $x2, $y2]) {
+            $pdf->paintRectangle($color, $x1, $y1, $x2, $y2);
+        }
 
-        $tcpdf = $pdf->getPdf();
+        $content = $pdf->render();
 
-        $this->assertInstanceOf(TCPDF::class, $tcpdf);
+        $this->assertStringStartsWith('%PDF-1.4', $content);
+        $this->assertStringEndsWith("%%EOF\n", $content);
+        $this->assertStringContainsString(
+            sprintf("<< /Length %d >>\nstream\n%s\nendstream", strlen($expectedStream), $expectedStream),
+            $content
+        );
+    }
+
+    /**
+     * Coordinates are in millimetres from the top-left corner; PDF uses points from the bottom-left corner
+     * (1 mm = 2.8346 pt, A4 height = 297 mm).
+     *
+     * @return array<string, array{list<array{string, int, int, int, int}>, string}>
+     */
+    public static function dataRender(): array
+    {
+        return [
+            'no rectangle' => [[], ''],
+            'one black rectangle' => [
+                [['black', 10, 20, 30, 50]],
+                "0 0 0 rg\n28.3465 700.1575 56.6929 85.0394 re f",
+            ],
+            'the colour is set only when it changes' => [
+                [['black', 0, 0, 10, 10], ['black', 10, 0, 20, 10], ['red', 20, 0, 30, 10]],
+                "0 0 0 rg\n0 813.5433 28.3465 28.3465 re f\n28.3465 813.5433 28.3465 28.3465 re f\n" .
+                "1 0 0 rg\n56.6929 813.5433 28.3465 28.3465 re f",
+            ],
+            'corners given in any order' => [
+                [['black', 30, 50, 10, 20]],
+                "0 0 0 rg\n28.3465 700.1575 56.6929 85.0394 re f",
+            ],
+        ];
+    }
+
+    public function testRenderCrossReferenceTable(): void
+    {
+        $pdf = PdfDocument::createA4();
+        $pdf->paintRectangle('black', 10, 10, 50, 50);
+        $content = $pdf->render();
+
+        // startxref gives the offset of the xref table
+        $this->assertSame(1, preg_match('/startxref\n(\d+)\n%%EOF\n$/', $content, $matches));
+        $xrefOffset = (int)$matches[1];
+        $this->assertSame("xref\n0 6\n", substr($content, $xrefOffset, 9));
+
+        // each in-use entry gives the offset of its object
+        $this->assertSame(5, preg_match_all('/^(\d{10}) 00000 n $/m', $content, $entries));
+        foreach ($entries[1] as $index => $offset) {
+            $objectNumber = $index + 1;
+            $this->assertSame("$objectNumber 0 obj\n", substr($content, (int)$offset, strlen("$objectNumber 0 obj\n")));
+        }
     }
 
     public function testRgbColorBoundaries(): void
@@ -279,8 +338,8 @@ class PdfDocumentTest extends TestCase
     {
         $pdf = PdfDocument::createA4();
 
-        // TCPDF might handle negative coordinates, but behavior may vary
-        // This test documents the behavior
+        // Corners may lie outside the page: the rectangle is simply clipped
+        // by the PDF viewer
         $result = $pdf->paintRectangle('black', -10, -10, 10, 10);
 
         $this->assertTrue($result);
