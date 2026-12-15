@@ -8,6 +8,7 @@ use Guillaumetissier\BitString\BitStringInterface;
 use Guillaumetissier\QrCode\BitMatrixBuilder\BitMatrixCreator\BitMatrix;
 use Guillaumetissier\QrCode\BitMatrixBuilder\DataCodewordPlacerInterface;
 use Guillaumetissier\QrCode\BitMatrixBuilder\FunctionPatterns\NonDataPositionsInterface;
+use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 
 final class DataCodewordPlacer implements DataCodewordPlacerInterface
@@ -37,6 +38,7 @@ final class DataCodewordPlacer implements DataCodewordPlacerInterface
 
     /**
      * @throws MissingInfoException
+     * @throws DataTooVoluminous if the matrix has fewer data modules than data bits
      */
     public function place(BitMatrix $matrix, NonDataPositionsInterface $functionPatternPositions): void
     {
@@ -45,12 +47,18 @@ final class DataCodewordPlacer implements DataCodewordPlacerInterface
         }
 
         $index = 0;
+        $dataLength = $this->data->length();
         $this->dataCodewordPositions->withSize($matrix->size());
         foreach ($this->dataCodewordPositions->positions() as $position) {
             if (!$functionPatternPositions->isAFunctionPatternPosition($position)) {
-                $matrix->setValue($position, $this->data->get($index));
+                // ISO/IEC 18004:2015 §7.7.3: the modules left after the last codeword are remainder bits (0)
+                $matrix->setValue($position, $index < $dataLength ? $this->data->get($index) : 0);
                 $index++;
             }
+        }
+
+        if ($index < $dataLength) {
+            throw new DataTooVoluminous();
         }
     }
 }

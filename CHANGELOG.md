@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-15
+
+### Fixed
+- Removed the QR Code Model 1 extension patterns (bottom, right and bottom-right), which are not
+  part of ISO/IEC 18004:2015: they overwrote data modules and truncated the last codewords.
+- Remainder bits: the data modules left after the last codeword are now set to 0
+  (ISO/IEC 18004:2015 §7.7.3) instead of raising an out-of-bounds error (versions 2-6 and 14-34).
+- The data codeword placer now raises `DataTooVoluminous` instead of silently dropping bits
+  when the matrix has fewer data modules than data bits.
+
+### Removed
+- `FunctionPatternType::BOTTOM_EXTENSION_PATTERNS`, `BOTTOM_RIGHT_EXTENSION_PATTERNS` and
+  `RIGHT_EXTENSION_PATTERNS`, with their placers and position classes.
+
 ## [0.3.3] - 2026-12-15
 
 ### Fixed

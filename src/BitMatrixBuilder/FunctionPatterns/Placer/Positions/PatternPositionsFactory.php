@@ -29,9 +29,6 @@ final class PatternPositionsFactory implements PatternPositionsFactoryInterface
             FunctionPatternType::POSITION_DETECTION_PATTERNS => new FinderPatternCenterPositions(),
             FunctionPatternType::HORIZONTAL_TIMING_PATTERNS => new HorizontalTimingPatternPositions(),
             FunctionPatternType::VERTICAL_TIMING_PATTERNS => new VerticalTimingPatternPositions(),
-            FunctionPatternType::BOTTOM_EXTENSION_PATTERNS => new BottomExtensionPatternPositions(),
-            FunctionPatternType::BOTTOM_RIGHT_EXTENSION_PATTERNS => new BottomRightExtensionPatternPositions(),
-            FunctionPatternType::RIGHT_EXTENSION_PATTERNS => new RightExtensionPatternPositions(),
         };
     }
 }
