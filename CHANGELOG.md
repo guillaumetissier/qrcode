@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-15
+
+### Changed
+- `tecnickcom/tcpdf` upgraded from `^6.8` to `^7.0`: every 6.x version is affected by the security
+  advisory PKSA-2q83-1815-s24b (GHSA-w76r-cf73-c2vx, SSRF through HTTP redirects) and is refused by
+  recent Composer versions, which made the package impossible to install.
+- PHP 8.2 or later is now required (TCPDF 7 no longer supports PHP 8.1).
+
 ## [0.3.4] - 2026-12-15
 
 ### Fixed
