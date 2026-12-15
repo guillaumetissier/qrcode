@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- GitHub Actions workflow running PHPUnit (PHP 8.1 to 8.5, highest and lowest dependencies),
+  PHPStan and PHP_CodeSniffer on every pull request and on pushes to `main`.
+
 ## [0.3.4] - 2026-12-15
 
 ### Fixed
