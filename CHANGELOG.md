@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
+### Changed
+- **Breaking:** new source layout, to prepare a QR code decoder. The generator moves to `Generator/`
+  (`Encoder`, `BitMatrixBuilder`, `BitMatrixPainter`, `Commands`), and what ISO/IEC 18004 defines moves to
+  `Spec/` (codeword blocks, data codeword counts, function pattern and information module positions,
+  non-data positions, version information, dark module, masks), with `BitMatrix` in `Common/`. `Spec/` and
+  the shared folders do not depend on `Generator/`. `QrCodeGenerator`, `Enums`, `Exception` and `Logger` keep
+  their namespace; see "Upgrading from 0.x" in the README for the namespaces to update. Generated QR codes
+  are unchanged.
+
+### Fixed
+- Tests: `NumericLowVersionSelectorTest` declared the namespace `Encoder\DataAnalyser\Version\Selector`
+  instead of `Guillaumetissier\QrCode\Tests\…`.
+
 ## [0.5.8] - 2026-12-15
 
 ### Fixed
