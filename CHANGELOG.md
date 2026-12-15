@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-15
+
+### Fixed
+- Alignment pattern positions (ISO/IEC 18004:2015 annex E): the second row/column coordinate was wrong
+  for versions 28 (26, not 30), 29 (30, not 34), 31 (30, not 34), 32 (34, not 30), 33 (30, not 34)
+  and 34 (34, not 30), so these symbols could not be read.
+- Tests: `AlignmentPatternCenterPositionsTest` now fails on missing or extra positions.
+
 ## [0.5.4] - 2026-12-15
 
 ### Fixed
