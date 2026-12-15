@@ -7,6 +7,7 @@ namespace Guillaumetissier\QrCode\Encoder\DataEncoder;
 use Guillaumetissier\BitString\BitString;
 use Guillaumetissier\QrCode\BitString\CharCountIndicator;
 use Guillaumetissier\QrCode\BitString\CharCountIndicatorInterface;
+use Guillaumetissier\QrCode\BitString\EciHeader;
 use Guillaumetissier\QrCode\BitString\ModeIndicator;
 use Guillaumetissier\QrCode\BitString\ModeIndicatorInterface;
 use Guillaumetissier\QrCode\BitString\Padding;
@@ -43,6 +44,7 @@ final class DataEncoder implements DataEncoderInterface
             CharCountIndicator::create($logger),
             Terminator::create(),
             Padding::create($logger),
+            EciHeader::create(),
             $logger
         );
     }
@@ -54,6 +56,7 @@ final class DataEncoder implements DataEncoderInterface
         private readonly CharCountIndicatorInterface $charCountIndicator,
         private readonly TerminatorInterface $terminator,
         private readonly PaddingInterface $padding,
+        private readonly EciHeader $eciHeader,
         private readonly ?IOLoggerInterface $logger = null
     ) {
     }
@@ -79,6 +82,11 @@ final class DataEncoder implements DataEncoderInterface
             ->getDataCodewordsCounter($errorCorrectionLevel)
             ->withVersion($version)
             ->count();
+
+        if ($this->eciHeader->isRequired($mode, $data)) {
+            $this->logger?->info('Append ECI header (UTF-8)', ['class' => self::class]);
+            $dataBitString->append($this->eciHeader->bitString());
+        }
 
         $this->logger?->info('Append mode Indicator', ['class' => self::class]);
         $dataBitString
