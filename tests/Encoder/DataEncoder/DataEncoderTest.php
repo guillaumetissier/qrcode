@@ -5,6 +5,7 @@ namespace Guillaumetissier\QrCode\Tests\Encoder\DataEncoder;
 use Guillaumetissier\BitString\BitString;
 use Guillaumetissier\BitString\BitStringInterface;
 use Guillaumetissier\QrCode\BitString\CharCountIndicatorInterface;
+use Guillaumetissier\QrCode\BitString\EciHeader;
 use Guillaumetissier\QrCode\BitString\ModeIndicatorInterface;
 use Guillaumetissier\QrCode\BitString\PaddingInterface;
 use Guillaumetissier\QrCode\BitString\TerminatorInterface;
@@ -148,6 +149,8 @@ class DataEncoderTest extends TestCase
         $terminatorProperty->setValue($testInstance, $terminator);
         $paddingProperty = $reflection->getProperty('padding');
         $paddingProperty->setValue($testInstance, $padding);
+        $eciHeaderProperty = $reflection->getProperty('eciHeader');
+        $eciHeaderProperty->setValue($testInstance, EciHeader::create());
         $loggerProperty = $reflection->getProperty('logger');
         $loggerProperty->setValue($testInstance, $logger);
 
