@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-15
+
+### Fixed
+- Mask penalty N3 (ISO/IEC 18004:2015 §7.8.3.1, table 11): `Ratio11311PatternInRowColCalculator`
+  penalised the inverse pattern `0100010`, which the standard does not penalise, and the 1:1:3:1:1
+  pattern `1011101` even without a light area. It now penalises `1011101` preceded or followed by
+  4 light modules (modules outside the symbol are light), once per pattern. The chosen mask may change.
+
 ## [0.5.5] - 2026-12-15
 
 ### Fixed
