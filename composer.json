@@ -23,7 +23,6 @@
         "php": "^8.2",
         "ext-gd": "*",
         "ext-ctype": "*",
-        "tecnickcom/tcpdf": "^7.0",
         "symfony/console": "^6.4",
         "monolog/monolog": "^3.8",
         "guillaumetissier/galois-fields": "^1.0",
