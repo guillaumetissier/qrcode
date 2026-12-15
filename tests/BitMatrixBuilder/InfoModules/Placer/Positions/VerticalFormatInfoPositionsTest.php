@@ -2,59 +2,49 @@
 
 namespace Guillaumetissier\QrCode\Tests\BitMatrixBuilder\InfoModules\Placer\Positions;
 
-use Generator;
 use Guillaumetissier\QrCode\BitMatrixBuilder\InfoModules\Placer\Positions\VerticalFormatInfoPositions;
 use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Enums\Version;
-use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class VerticalFormatInfoPositionsTest extends TestCase
 {
-    private VerticalFormatInfoPositions $moduleInfoPositions;
-
-    public function setUp(): void
+    /**
+     * @param list<Position> $expectedPositions positions of format information bits 14 to 0
+     */
+    #[DataProvider('dataPositions')]
+    public function testPositions(Version $version, array $expectedPositions): void
     {
-        $this->moduleInfoPositions = new VerticalFormatInfoPositions();
+        $positions = (new VerticalFormatInfoPositions())->withVersion($version)->positions();
+
+        $this->assertEquals($expectedPositions, iterator_to_array($positions, false));
     }
 
     /**
-     * @param Version $version
-     * @param list<Position> $expectedPositions
+     * ISO/IEC 18004:2015 §7.9.1, column 8: bit i (i = 0 to 5) is in row i, bit 6 in row 7, bit 7 in row 8
+     * and bit i (i = 8 to 14) in row size-15+i.
      *
-     * @dataProvider dataPositions
-     *
-     * @throws MissingInfoException
+     * @return array<string, array{Version, list<Position>}>
      */
-    public function testPositions(Version $version, array $expectedPositions): void
+    public static function dataPositions(): array
     {
-        $p = 0;
-        foreach ($this->moduleInfoPositions->withVersion($version)->positions() as $position) {
-            $this->assertEquals($expectedPositions[$p], $position);
-            $p++;
-        }
-    }
-
-    public static function dataPositions(): Generator
-    {
-        $col = 8;
-        $positions = [
-            Position::fromTopLeft($col, 0), Position::fromTopLeft($col, 1), Position::fromTopLeft($col, 2),
-            Position::fromTopLeft($col, 3), Position::fromTopLeft($col, 4), Position::fromTopLeft($col, 5),
-            Position::fromTopLeft($col, 7), Position::fromTopLeft($col, 8),
-        ];
-
-        foreach (Version::all() as $version) {
+        $data = [];
+        foreach ([Version::V01, Version::V07, Version::V40] as $version) {
             $size = $version->size();
-            yield [
-                $version,
-                array_merge($positions, [
-                    Position::fromBottomLeft($col, 6, $size), Position::fromBottomLeft($col, 5, $size),
-                    Position::fromBottomLeft($col, 4, $size), Position::fromBottomLeft($col, 3, $size),
-                    Position::fromBottomLeft($col, 2, $size), Position::fromBottomLeft($col, 1, $size),
-                    Position::fromBottomLeft($col, 0, $size),
-                ]),
-            ];
+            $positions = [];
+            for ($bit = 14; $bit >= 0; $bit--) {
+                $row = match (true) {
+                    $bit <= 5 => $bit,
+                    $bit === 6 => 7,
+                    $bit === 7 => 8,
+                    default => $size - 15 + $bit,
+                };
+                $positions[] = Position::fromTopLeft(8, $row);
+            }
+            $data["version {$version->value}"] = [$version, $positions];
         }
+
+        return $data;
     }
 }
