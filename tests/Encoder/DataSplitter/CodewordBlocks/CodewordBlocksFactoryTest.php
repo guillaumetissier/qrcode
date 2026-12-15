@@ -56,5 +56,23 @@ class CodewordBlocksFactoryTest extends LoggerTestCase
         yield [Version::V20, CB\V20CodewordBlocks::class];
         yield [Version::V21, CB\V21CodewordBlocks::class];
         yield [Version::V22, CB\V22CodewordBlocks::class];
+        yield [Version::V23, CB\V23CodewordBlocks::class];
+        yield [Version::V24, CB\V24CodewordBlocks::class];
+        yield [Version::V25, CB\V25CodewordBlocks::class];
+        yield [Version::V26, CB\V26CodewordBlocks::class];
+        yield [Version::V27, CB\V27CodewordBlocks::class];
+        yield [Version::V28, CB\V28CodewordBlocks::class];
+        yield [Version::V29, CB\V29CodewordBlocks::class];
+        yield [Version::V30, CB\V30CodewordBlocks::class];
+        yield [Version::V31, CB\V31CodewordBlocks::class];
+        yield [Version::V32, CB\V32CodewordBlocks::class];
+        yield [Version::V33, CB\V33CodewordBlocks::class];
+        yield [Version::V34, CB\V34CodewordBlocks::class];
+        yield [Version::V35, CB\V35CodewordBlocks::class];
+        yield [Version::V36, CB\V36CodewordBlocks::class];
+        yield [Version::V37, CB\V37CodewordBlocks::class];
+        yield [Version::V38, CB\V38CodewordBlocks::class];
+        yield [Version::V39, CB\V39CodewordBlocks::class];
+        yield [Version::V40, CB\V40CodewordBlocks::class];
     }
 }
