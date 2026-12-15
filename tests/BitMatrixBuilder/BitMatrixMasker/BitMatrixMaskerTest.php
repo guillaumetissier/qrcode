@@ -13,13 +13,14 @@ use Guillaumetissier\QrCode\BitMatrixBuilder\FunctionPatterns\NonDataPositionsIn
 use Guillaumetissier\QrCode\Enums\Mask;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 final class BitMatrixMaskerTest extends TestCase
 {
-    private MaskerFactoryInterface $maskerFactory;
-    private PenaltyScoreCalculatorGeneratorInterface $penaltyScoreCalculatorFactory;
-    private IOLoggerInterface $logger;
+    private MaskerFactoryInterface&MockObject $maskerFactory;
+    private PenaltyScoreCalculatorGeneratorInterface&MockObject $penaltyScoreCalculatorFactory;
+    private IOLoggerInterface&MockObject $logger;
     private BitMatrix $matrix;
     private NonDataPositionsInterface $functionPatternPositions;
 
@@ -273,7 +274,7 @@ final class BitMatrixMaskerTest extends TestCase
         $this->assertEquals(count(Mask::all()), $callCount);
     }
 
-    private function createMasker(): BitMatrixMasker
+    private function createMasker(?IOLoggerInterface $logger = null): BitMatrixMasker
     {
         $reflection = new \ReflectionClass(BitMatrixMasker::class);
         $testInstance = $reflection->newInstanceWithoutConstructor();
@@ -282,7 +283,7 @@ final class BitMatrixMaskerTest extends TestCase
         $penaltyScoreCalculatorFactoryProperty = $reflection->getProperty('penaltyScoreCalculatorFactory');
         $penaltyScoreCalculatorFactoryProperty->setValue($testInstance, $this->penaltyScoreCalculatorFactory);
         $loggerProperty = $reflection->getProperty('logger');
-        $loggerProperty->setValue($testInstance, $this->logger);
+        $loggerProperty->setValue($testInstance, $logger);
 
         return $testInstance;
     }
