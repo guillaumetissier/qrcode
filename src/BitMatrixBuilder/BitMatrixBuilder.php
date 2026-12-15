@@ -15,7 +15,6 @@ use Guillaumetissier\QrCode\BitMatrixBuilder\InfoModules\Builder\FormatInfoBuild
 use Guillaumetissier\QrCode\BitMatrixBuilder\InfoModules\Builder\VersionInfoBuilder;
 use Guillaumetissier\QrCode\BitMatrixBuilder\InfoModules\DarkModule;
 use Guillaumetissier\QrCode\BitMatrixBuilder\InfoModules\InfoModulePlacerFactory;
-use Guillaumetissier\QrCode\BitMatrixBuilder\InfoModules\Placer\InfoModulePlacerInterface;
 use Guillaumetissier\QrCode\BitMatrixBuilder\InfoModules\Placer\Positions\InfoModulePositionFactory;
 use Guillaumetissier\QrCode\BitMatrixBuilder\InfoModules\Placer\Positions\InfoModulePositionFactoryInterface;
 use Guillaumetissier\QrCode\BitMatrixBuilderInterface;
@@ -24,6 +23,7 @@ use Guillaumetissier\QrCode\Common\ErrorCorrectionLevelDependentTrait;
 use Guillaumetissier\QrCode\Common\VersionDependentTrait;
 use Guillaumetissier\QrCode\Enums\FunctionPatternType;
 use Guillaumetissier\QrCode\Enums\InformationModule;
+use Guillaumetissier\QrCode\Enums\Mask;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 
@@ -102,44 +102,54 @@ final class BitMatrixBuilder implements BitMatrixBuilderInterface
             ->withData($data)
             ->place($matrix, $nonDataPositions);
 
-        $this->logger?->notice("------ Masking matrix ------", ['class' => self::class]);
-        [$mask, $matrix] = $this->masker
-            ->withFunctionPatternPositions($nonDataPositions)
-            ->mask($matrix);
-
-        $this->logger?->notice("------ Building information modules ------", ['class' => self::class]);
-        $formatInfo = $this->formatInfoBuilder
-            ->withMask($mask)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
-            ->build();
-
+        // The version information and the dark module do not depend on the mask: they are placed before
+        // masking, and the format information of each mask is placed before its penalty score is calculated,
+        // so that masks are evaluated on the whole symbol (ISO/IEC 18004:2015 §7.8.3).
+        $this->logger?->notice("------ Placing version information and dark module ------", ['class' => self::class]);
         $versionInfo = $this->versionInfoBuilder
             ->withVersion($version)
             ->build();
 
-        $this->logger?->notice("------ Placing information modules ------", ['class' => self::class]);
         foreach (InformationModule::all() as $infoModule) {
-            $this->logger?->info("Placing {$infoModule->value}", ['class' => self::class]);
             $info = match ($infoModule) {
                 InformationModule::TOP_RIGHT_VERSION_INFO,
                 InformationModule::BOTTOM_LEFT_VERSION_INFO => $versionInfo,
-                InformationModule::HORIZONTAL_FORMAT_INFO,
-                InformationModule::VERTICAL_FORMAT_INFO => $formatInfo,
                 InformationModule::DARK_MODULE => DarkModule::create()->bitString(),
+                InformationModule::HORIZONTAL_FORMAT_INFO,
+                InformationModule::VERTICAL_FORMAT_INFO => null,
             };
-
-            if ($info instanceof BitStringInterface) {
-                $infoPlacer = $this->infoModulePlacerFactory
-                    ->createInfoModulePlacer($infoModule, $version);
-
-                if ($infoPlacer instanceof InfoModulePlacerInterface) {
-                    $infoPlacer
-                        ->withData($info)
-                        ->place($matrix);
-                }
-            }
+            $this->placeInfoModule($infoModule, $info, $matrix);
         }
 
+        $this->logger?->notice("------ Masking matrix ------", ['class' => self::class]);
+        [, $matrix] = $this->masker
+            ->withFunctionPatternPositions($nonDataPositions)
+            ->withFormatInfoPlacer(function (Mask $mask, BitMatrix $maskedMatrix) use ($errorCorrectionLevel): void {
+                $formatInfo = $this->formatInfoBuilder
+                    ->withMask($mask)
+                    ->withErrorCorrectionLevel($errorCorrectionLevel)
+                    ->build();
+                $this->placeInfoModule(InformationModule::HORIZONTAL_FORMAT_INFO, $formatInfo, $maskedMatrix);
+                $this->placeInfoModule(InformationModule::VERTICAL_FORMAT_INFO, $formatInfo, $maskedMatrix);
+            })
+            ->mask($matrix);
+
         return $matrix;
+    }
+
+    /**
+     * @throws MissingInfoException
+     */
+    private function placeInfoModule(InformationModule $infoModule, ?BitStringInterface $info, BitMatrix $matrix): void
+    {
+        if ($info === null) {
+            return;
+        }
+
+        $this->logger?->info("Placing {$infoModule->value}", ['class' => self::class]);
+        $infoPlacer = $this->infoModulePlacerFactory
+            ->createInfoModulePlacer($infoModule, $this->version());
+
+        $infoPlacer?->withData($info)->place($matrix);
     }
 }

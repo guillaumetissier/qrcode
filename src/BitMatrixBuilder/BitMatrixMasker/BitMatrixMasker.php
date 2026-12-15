@@ -17,6 +17,11 @@ final class BitMatrixMasker implements BitMatrixMaskerInterface
 {
     private ?NonDataPositionsInterface $functionPatternPositions = null;
 
+    /**
+     * @var (callable(Mask, BitMatrix): void)|null
+     */
+    private $formatInfoPlacer = null;
+
     public static function create(?IOLoggerInterface $logger = null): self
     {
         return new self(
@@ -36,6 +41,16 @@ final class BitMatrixMasker implements BitMatrixMaskerInterface
     public function withFunctionPatternPositions(NonDataPositionsInterface $functionPositions): self
     {
         $this->functionPatternPositions = $functionPositions;
+
+        return $this;
+    }
+
+    /**
+     * @param callable(Mask, BitMatrix): void $formatInfoPlacer
+     */
+    public function withFormatInfoPlacer(callable $formatInfoPlacer): self
+    {
+        $this->formatInfoPlacer = $formatInfoPlacer;
 
         return $this;
     }
@@ -61,6 +76,10 @@ final class BitMatrixMasker implements BitMatrixMaskerInterface
             $maskedMatrix = $masker
                 ->withFunctionPatternPositions($this->functionPatternPositions)
                 ->mask($matrix);
+
+            if ($this->formatInfoPlacer !== null) {
+                ($this->formatInfoPlacer)($mask, $maskedMatrix);
+            }
 
             $this->logger?->info("Calculate the penalty score of mask {$mask->value}", ['class' => self::class]);
             $score = 0;

@@ -10,9 +10,11 @@ use Guillaumetissier\QrCode\BitMatrixBuilder\BitMatrixMasker\PenaltyScoreCalcula
 use Guillaumetissier\QrCode\BitMatrixBuilder\BitMatrixMasker\PenaltyScoreCalculatorGeneratorInterface;
 use Guillaumetissier\QrCode\BitMatrixBuilder\FunctionPatterns\NonDataPositions;
 use Guillaumetissier\QrCode\BitMatrixBuilder\FunctionPatterns\NonDataPositionsInterface;
+use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Enums\Mask;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -272,6 +274,50 @@ final class BitMatrixMaskerTest extends TestCase
 
         // Should have called createMasker for each mask (8 masks in total)
         $this->assertEquals(count(Mask::all()), $callCount);
+    }
+
+    /**
+     * The format information placer is called with each mask before its penalty score is calculated:
+     * it makes every matrix dark except the one of the favoured mask, which must then be chosen.
+     */
+    #[DataProvider('dataWithFormatInfoPlacer')]
+    public function testWithFormatInfoPlacer(Mask $favouredMask): void
+    {
+        $size = 21;
+        $calls = [];
+        $placer = function (Mask $mask, BitMatrix $maskedMatrix) use ($favouredMask, $size, &$calls): void {
+            $calls[] = $mask;
+            if ($mask === $favouredMask) {
+                return;
+            }
+            for ($row = 0; $row < $size; $row++) {
+                for ($col = 0; $col < $size; $col++) {
+                    $maskedMatrix->setValue(Position::fromTopLeft($col, $row), 1);
+                }
+            }
+        };
+
+        [$bestMask, $bestMatrix] = BitMatrixMasker::create()
+            ->withFunctionPatternPositions(NonDataPositions::empty())
+            ->withFormatInfoPlacer($placer)
+            ->mask(BitMatrix::zeros($size));
+
+        $this->assertSame(Mask::all(), $calls);
+        $this->assertSame($favouredMask, $bestMask);
+        $this->assertContains(0, array_merge(...$bestMatrix->toArray()), 'the chosen matrix was not made dark');
+    }
+
+    /**
+     * @return array<string, array{Mask}>
+     */
+    public static function dataWithFormatInfoPlacer(): array
+    {
+        $data = [];
+        foreach (Mask::all() as $mask) {
+            $data["mask {$mask->value}"] = [$mask];
+        }
+
+        return $data;
     }
 
     private function createMasker(?IOLoggerInterface $logger = null): BitMatrixMasker
