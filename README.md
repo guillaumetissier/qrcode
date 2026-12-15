@@ -5,7 +5,7 @@ _**Note**: "QR Code" is registered trademark of **[DENSO WAVE INCORPORATED](http
 
 ## Requirements
 
-- PHP 8.1+
+- PHP 8.2+
 - GD extension (for image output)
 - [TCPDF](https://tcpdf.org/) (for PDF output)
 - [Symfony Console](https://symfony.com/doc/current/components/console.html) (for CLI usage)
