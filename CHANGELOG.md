@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-15
+
+### Fixed
+- Versions 23 to 40 could not be generated: the error correction block structures of these versions
+  (ISO/IEC 18004:2015 table 9) were missing, so data needing a version above 22 failed with a
+  "class not found" error. `V23CodewordBlocks` to `V40CodewordBlocks` are added.
+
 ## [0.5.3] - 2026-12-15
 
 ### Fixed
