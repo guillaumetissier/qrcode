@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.7] - 2026-12-15
+
+### Fixed
+- Masks were evaluated on a matrix without its format information, version information and dark module
+  (ISO/IEC 18004:2015 §7.8.3), so the chosen mask was often not the one with the lowest penalty score
+  (171 of 400 random messages). The version information and the dark module are now placed before
+  masking, and the format information of each mask before its penalty score is calculated.
+
+### Changed
+- `BitMatrixMaskerInterface::withFormatInfoPlacer()`: called with each mask and the matrix masked with
+  it, before its penalty score is calculated.
+
 ## [0.5.6] - 2026-12-15
 
 ### Fixed
