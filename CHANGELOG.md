@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-15
+
+### Fixed
+- The dark module (column 8, row size-8, ISO/IEC 18004:2015 §7.9.1) was never placed: `BitMatrixBuilder`
+  passed the `DarkModule` object instead of its bit string, so the placer skipped it and the module was
+  left unset.
+
 ## [0.5.2] - 2026-12-15
 
 ### Added
