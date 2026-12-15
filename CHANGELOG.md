@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.8] - 2026-12-15
+
+### Fixed
+- Byte mode data containing non-ASCII characters (`é`, `€`…) were written as UTF-8 bytes without saying so,
+  while byte mode data are ISO/IEC 8859-1 by default (ISO/IEC 18004:2015 §7.4.2): readers following the
+  standard showed `Ã©` instead of `é`. Such data now start with an ECI header declaring UTF-8 (ECI 26,
+  12 bits), and the version is chosen so that these 12 bits fit. ASCII data are unchanged.
+
 ## [0.5.7] - 2026-12-15
 
 ### Fixed
