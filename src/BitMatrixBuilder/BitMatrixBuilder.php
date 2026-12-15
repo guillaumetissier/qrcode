@@ -125,7 +125,7 @@ final class BitMatrixBuilder implements BitMatrixBuilderInterface
                 InformationModule::BOTTOM_LEFT_VERSION_INFO => $versionInfo,
                 InformationModule::HORIZONTAL_FORMAT_INFO,
                 InformationModule::VERTICAL_FORMAT_INFO => $formatInfo,
-                InformationModule::DARK_MODULE => DarkModule::create(),
+                InformationModule::DARK_MODULE => DarkModule::create()->bitString(),
             };
 
             if ($info instanceof BitStringInterface) {
