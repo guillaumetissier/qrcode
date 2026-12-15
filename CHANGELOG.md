@@ -13,7 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PDF output no longer depends on TCPDF: `PdfDocument` writes the PDF itself (one page made of
   filled rectangles). TCPDF 7 ships no fonts and fails with `unable to read file: helvetica.json`
   unless every project installing qrcode generates them after each `composer install`.
-- `PdfDocument::render()` returns the PDF document as a string.
+- `PdfDocument::render()` returns the PDF document as a string, and `PdfDocument::width()` /
+  `PdfDocument::height()` the page size in millimetres.
+
+### Fixed
+- `PdfDocumentPainter` gave the module size instead of the opposite corner to `paintRectangle()`,
+  which drew wrong rectangles.
+- `PdfDocumentPainter` used the scale (10 by default) as the module size in millimetres, so that even
+  a version 1 symbol overflowed the page: the module size is now reduced so that the symbol fits in
+  the page with a 10 mm margin, and the symbol is centred.
+- `PdfDocumentPainter::withScale()` rejects a scale lower than 1, as `ImagePainter` does.
 
 ### Removed
 - Dependency on `tecnickcom/tcpdf`.

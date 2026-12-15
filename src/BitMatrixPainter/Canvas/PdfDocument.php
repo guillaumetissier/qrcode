@@ -75,6 +75,22 @@ final class PdfDocument implements CanvasInterface
     {
     }
 
+    /**
+     * Page width in millimetres
+     */
+    public function width(): int
+    {
+        return $this->width;
+    }
+
+    /**
+     * Page height in millimetres
+     */
+    public function height(): int
+    {
+        return $this->height;
+    }
+
     public function addColorToPalette(string $colorName, int $red, int $green, int $blue): self
     {
         $this->palette[$colorName] = [$red, $green, $blue];
