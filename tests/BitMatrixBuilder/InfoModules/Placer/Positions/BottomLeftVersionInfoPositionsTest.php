@@ -5,56 +5,42 @@ namespace Guillaumetissier\QrCode\Tests\BitMatrixBuilder\InfoModules\Placer\Posi
 use Guillaumetissier\QrCode\BitMatrixBuilder\InfoModules\Placer\Positions\BottomLeftVersionInfoPositions;
 use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Enums\Version;
-use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class BottomLeftVersionInfoPositionsTest extends TestCase
 {
-    private BottomLeftVersionInfoPositions $moduleInfoPositions;
-
-    public function setUp(): void
+    /**
+     * @param list<Position> $expectedPositions positions of version information bits 17 to 0
+     */
+    #[DataProvider('dataPositions')]
+    public function testPositions(Version $version, array $expectedPositions): void
     {
-        $this->moduleInfoPositions = new BottomLeftVersionInfoPositions();
+        $positions = (new BottomLeftVersionInfoPositions())->withVersion($version)->positions();
+
+        $this->assertEquals($expectedPositions, iterator_to_array($positions, false));
     }
 
     /**
-     * @param Version $version
-     * @param list<Position> $expectedPositions
+     * ISO/IEC 18004:2015 §7.10: in the bottom-left block, bits 0, 1, 2 are in column 0, rows size-11 to size-9,
+     * bits 3, 4, 5 in column 1, ... and bits 15, 16, 17 in column 5. No version information below version 7.
      *
-     * @dataProvider dataPositions
-     *
-     * @throws MissingInfoException
+     * @return array<string, array{Version, list<Position>}>
      */
-    public function testPositions(Version $version, array $expectedPositions): void
+    public static function dataPositions(): array
     {
-        $p = 0;
-        foreach ($this->moduleInfoPositions->withVersion($version)->positions() as $position) {
-            $this->assertEquals($expectedPositions[$p], $position);
-            $p++;
-        }
-    }
-
-    public static function dataPositions(): \Generator
-    {
-        foreach (Version::all() as $version) {
-            if ($version->value < Version::V07->value) {
-                continue;
+        $data = ['version 6' => [Version::V06, []]];
+        foreach ([Version::V07, Version::V40] as $version) {
+            $size = $version->size();
+            $positions = [];
+            for ($col = 5; $col >= 0; $col--) {
+                for ($row = $size - 9; $row >= $size - 11; $row--) {
+                    $positions[] = Position::fromTopLeft($col, $row);
+                }
             }
-            $i = $version->size() - 11;
-            yield "Version info for V{$version->value}" => [
-                $version,
-                [
-                    Position::fromTopLeft(0, $i + 0), Position::fromTopLeft(0, $i + 1),
-                    Position::fromTopLeft(0, $i + 2), Position::fromTopLeft(1, $i + 0),
-                    Position::fromTopLeft(1, $i + 1), Position::fromTopLeft(1, $i + 2),
-                    Position::fromTopLeft(2, $i + 0), Position::fromTopLeft(2, $i + 1),
-                    Position::fromTopLeft(2, $i + 2), Position::fromTopLeft(3, $i + 0),
-                    Position::fromTopLeft(3, $i + 1), Position::fromTopLeft(3, $i + 2),
-                    Position::fromTopLeft(4, $i + 0), Position::fromTopLeft(4, $i + 1),
-                    Position::fromTopLeft(4, $i + 2), Position::fromTopLeft(5, $i + 0),
-                    Position::fromTopLeft(5, $i + 1), Position::fromTopLeft(5, $i + 2),
-                ],
-            ];
+            $data["version {$version->value}"] = [$version, $positions];
         }
+
+        return $data;
     }
 }
