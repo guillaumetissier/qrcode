@@ -7,7 +7,6 @@ _**Note**: "QR Code" is registered trademark of **[DENSO WAVE INCORPORATED](http
 
 - PHP 8.2+
 - GD extension (for image output)
-- [TCPDF](https://tcpdf.org/) (for PDF output)
 - [Symfony Console](https://symfony.com/doc/current/components/console.html) (for CLI usage)
 
 ## Installation
@@ -168,7 +167,7 @@ Data (string)
                  ▼
 ┌─────────────────────────────────┐
 │  BitMatrixPainter               │
-│  - Image (GD), PDF (TCPDF)      │
+│  - Image (GD), PDF (built-in)   │
 │  - Console (ASCII)              │
 └─────────────────────────────────┘
 ```

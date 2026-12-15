@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+
+### Changed
+- PDF output no longer depends on TCPDF: `PdfDocument` writes the PDF itself (one page made of
+  filled rectangles). TCPDF 7 ships no fonts and fails with `unable to read file: helvetica.json`
+  unless every project installing qrcode generates them after each `composer install`.
+- `PdfDocument::render()` returns the PDF document as a string.
+
+### Removed
+- Dependency on `tecnickcom/tcpdf`.
+- `PdfDocument::getPdf()`, which returned the underlying `TCPDF` instance.
+
 ## [0.4.0] - 2026-12-15
 
 ### Changed
