@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-15
+
+### Fixed
+- Minimum versions of the dependencies: `guillaumetissier/bit-string` `^1.0` → `^1.5` and
+  `guillaumetissier/galois-fields` `^1.0` → `^1.3.1`. The older versions lack classes and methods
+  used by qrcode (`BitsConverter`, `BitString::pad()`, `PolynomialImmutable`, `PolynomialConverter`…)
+  or call PHP 8.4 functions, so Composer could install versions that crash.
+
 ## [0.5.0] - 2026-12-15
 
 ### Changed
