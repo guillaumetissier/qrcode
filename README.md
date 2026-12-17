@@ -169,7 +169,7 @@ Data (string)
 │  - Mode detection               │
 │  - Version selection            │
 │  - Data encoding                │
-│  - Error correction calculation │
+│  - Reed-Solomon EC codewords    │
 │  - Final codewords assembly     │
 └────────────────┬────────────────┘
                  │ BitString
