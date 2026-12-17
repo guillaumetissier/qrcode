@@ -10,6 +10,7 @@ use Guillaumetissier\QrCode\Spec\FunctionPatternPositions\VerticalTimingPatternP
 use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\FunctionPatterns\Placer\TimingPatternsPlacer;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class TimingPatternsPlacerTest extends TestCase
@@ -19,9 +20,8 @@ final class TimingPatternsPlacerTest extends TestCase
      * @param string $expectedMatrix
      * @return void
      * @throws MissingInfoException
-     *
-     * @dataProvider provideDataToTestPlace
      */
+    #[DataProvider('provideDataToTestPlace')]
     public function testPlace(PatternPositionsInterface $positions, string $expectedMatrix): void
     {
         $version = Version::V02;

@@ -4,6 +4,7 @@ namespace Guillaumetissier\QrCode\Tests\Common;
 
 use Guillaumetissier\QrCode\Common\BitMatrix;
 use Guillaumetissier\QrCode\Common\Position;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class BitMatrixTest extends TestCase
@@ -31,9 +32,8 @@ final class BitMatrixTest extends TestCase
      * @param int $margin
      * @param string $expected
      * @return void
-     *
-     * @dataProvider dataEmpty
      */
+    #[DataProvider('dataEmpty')]
     public function testEmpty(int $size, int $margin, string $expected): void
     {
         $nulls = BitMatrix::empty($size, $margin);
@@ -81,9 +81,8 @@ final class BitMatrixTest extends TestCase
      * @param int $margin
      * @param string $expected
      * @return void
-     *
-     * @dataProvider dataZeros
      */
+    #[DataProvider('dataZeros')]
     public function testZeros(int $size, int $margin, string $expected): void
     {
         $zeros = BitMatrix::zeros($size, $margin);
@@ -131,9 +130,8 @@ final class BitMatrixTest extends TestCase
      * @param int $margin
      * @param string $expected
      * @return void
-     *
-     * @dataProvider dataOnes
      */
+    #[DataProvider('dataOnes')]
     public function testOnes(int $size, int $margin, string $expected): void
     {
         $ones = BitMatrix::ones($size, $margin);
@@ -180,9 +178,8 @@ final class BitMatrixTest extends TestCase
      * @param bool $marginIncluded
      * @param int $expectedSize
      * @return void
-     *
-     * @dataProvider dataSize
      */
+    #[DataProvider('dataSize')]
     public function testSize(bool $marginIncluded, int $expectedSize): void
     {
         $this->assertEquals($expectedSize, $this->matrix->size($marginIncluded));
@@ -203,9 +200,8 @@ final class BitMatrixTest extends TestCase
      * @param bool $marginIncluded
      * @param int[][] $expected
      * @return void
-     *
-     * @dataProvider dataToArray
      */
+    #[DataProvider('dataToArray')]
     public function testToArray(bool $marginIncluded, array $expected): void
     {
         $this->assertEquals($expected, $this->matrix->toArray($marginIncluded));
@@ -244,9 +240,8 @@ final class BitMatrixTest extends TestCase
      * @param bool $marginIncluded
      * @param string $expected
      * @return void
-     *
-     * @dataProvider dataToString
      */
+    #[DataProvider('dataToString')]
     public function testToString(bool $marginIncluded, string $expected): void
     {
         $this->assertEquals($expected, $this->matrix->showValues()->toString($marginIncluded));
@@ -277,9 +272,7 @@ final class BitMatrixTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider dataGetValueFromTopLeft
-     */
+    #[DataProvider('dataGetValueFromTopLeft')]
     public function testGetValueFromTopLeft(int $row, int $col, int $expected): void
     {
         $this->assertEquals($expected, $this->matrix->value($row, $col));
@@ -304,8 +297,8 @@ final class BitMatrixTest extends TestCase
      * @param int $value
      * @param int[][] $expected
      * @return void
-     * @dataProvider dataSetValue
      */
+    #[DataProvider('dataSetValue')]
     public function testSetValue(int $row, int $col, int $value, array $expected): void
     {
         $this->assertEquals(

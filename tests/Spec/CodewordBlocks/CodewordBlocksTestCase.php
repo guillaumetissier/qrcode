@@ -5,6 +5,7 @@ namespace Guillaumetissier\QrCode\Tests\Spec\CodewordBlocks;
 use Guillaumetissier\QrCode\Spec\CodewordBlocks\BaseCodewordBlocks;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Tests\Logger\LoggerTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class CodewordBlocksTestCase extends LoggerTestCase
 {
@@ -32,9 +33,7 @@ class CodewordBlocksTestCase extends LoggerTestCase
         ErrorCorrectionLevel::HIGH,
     ];
 
-    /**
-     * @dataProvider dataTotalNumCodewords
-     */
+    #[DataProvider('dataTotalNumCodewords')]
     public function testTotalNumCodewords(ErrorCorrectionLevel $ecLevel, int $expectedNumCodewords): void
     {
         $total = 0;
@@ -53,9 +52,7 @@ class CodewordBlocksTestCase extends LoggerTestCase
         }
     }
 
-    /**
-     * @dataProvider dataNumDataCodewords
-     */
+    #[DataProvider('dataNumDataCodewords')]
     public function testNumDataCodewords(ErrorCorrectionLevel $ecLevel, int $expectedNumCodewords): void
     {
         $numDataCodewords = 0;
@@ -74,9 +71,7 @@ class CodewordBlocksTestCase extends LoggerTestCase
         }
     }
 
-    /**
-     * @dataProvider dataNumEcCodewords
-     */
+    #[DataProvider('dataNumEcCodewords')]
     public function testNumEcCodewords(ErrorCorrectionLevel $ecLevel, int $expectedNumCodewords): void
     {
         $numEcCodewords = 0;

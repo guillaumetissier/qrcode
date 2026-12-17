@@ -4,6 +4,7 @@ namespace Guillaumetissier\QrCode\Tests\Spec\DataCodewordsCounter;
 
 use Exception;
 use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Guillaumetissier\QrCode\Spec\DataCodewordsCounter\DataCodewordsCounterInterface;
 use Guillaumetissier\QrCode\Spec\DataCodewordsCounter\EclQuartileDataCodewordsCounter;
@@ -18,9 +19,7 @@ class DataCodewordsCounterTestCase extends TestCase
         $this->counter = new EclQuartileDataCodewordsCounter();
     }
 
-    /**
-     * @dataProvider provideDataToTestCount
-     */
+    #[DataProvider('provideDataToTestCount')]
     public function testCount(Version $version, int $expectedCount): void
     {
         $this->assertEquals($expectedCount, $this->counter->withVersion($version)->count());

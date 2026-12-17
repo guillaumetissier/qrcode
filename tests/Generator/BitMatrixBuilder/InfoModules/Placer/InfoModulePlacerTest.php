@@ -14,6 +14,7 @@ use Guillaumetissier\QrCode\Spec\InfoModulePositions\TopRightVersionInfoPosition
 use Guillaumetissier\QrCode\Spec\InfoModulePositions\VerticalFormatInfoPositions;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class InfoModulePlacerTest extends TestCase
@@ -25,8 +26,8 @@ final class InfoModulePlacerTest extends TestCase
      * @param string $expected
      * @return void
      * @throws MissingInfoException
-     * @dataProvider dataPlace
      */
+    #[DataProvider('dataPlace')]
     public function testPlace(
         InfoModulePositionsInterface $infoModulePositions,
         Version $version,

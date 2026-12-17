@@ -6,6 +6,7 @@ use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\InfoModules\Builder\Forma
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Enums\Mask;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class FormatInfoBuilderTest extends TestCase
@@ -23,9 +24,8 @@ final class FormatInfoBuilderTest extends TestCase
      * @param string $expected
      * @return void
      * @throws MissingInfoException
-     *
-     * @dataProvider dataBuild
      */
+    #[DataProvider('dataBuild')]
     public function testBuild(ErrorCorrectionLevel $errorCorrectionLevel, Mask $mask, string $expected): void
     {
         $this->assertEquals(

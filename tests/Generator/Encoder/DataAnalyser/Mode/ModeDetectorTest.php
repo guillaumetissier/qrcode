@@ -5,6 +5,7 @@ namespace Guillaumetissier\QrCode\Tests\Generator\Encoder\DataAnalyser\Mode;
 use Guillaumetissier\QrCode\Generator\Encoder\DataAnalyser\Mode\ModeDetector;
 use Guillaumetissier\QrCode\Enums\Mode;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ModeDetectorTest extends TestCase
@@ -16,9 +17,7 @@ class ModeDetectorTest extends TestCase
         $this->detector = ModeDetector::create($this->createMock(IOLoggerInterface::class));
     }
 
-    /**
-     * @dataProvider provideDataToDetect
-     */
+    #[DataProvider('provideDataToDetect')]
     public function testDetect(string $data, Mode $expectedMode): void
     {
         $this->assertEquals($expectedMode, $this->detector->withData($data)->detect());

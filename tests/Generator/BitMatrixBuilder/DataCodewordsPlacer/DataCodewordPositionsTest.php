@@ -5,6 +5,7 @@ namespace Guillaumetissier\QrCode\Tests\Generator\BitMatrixBuilder\DataCodewords
 use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPositions;
 use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class DataCodewordPositionsTest extends TestCase
@@ -21,8 +22,8 @@ final class DataCodewordPositionsTest extends TestCase
      * @param array<Position> $expectedPositions
      * @return void
      * @throws MissingInfoException
-     * @dataProvider dataPositions
      */
+    #[DataProvider('dataPositions')]
     public function testPositions(int $size, array $expectedPositions): void
     {
         $p = 0;

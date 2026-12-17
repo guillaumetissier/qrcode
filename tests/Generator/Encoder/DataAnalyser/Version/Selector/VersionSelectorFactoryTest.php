@@ -18,6 +18,7 @@ use Guillaumetissier\QrCode\Generator\Encoder\DataAnalyser\Version\Selector\Vers
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Enums\Mode;
 use Guillaumetissier\QrCode\Tests\Logger\LoggerTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class VersionSelectorFactoryTest extends LoggerTestCase
 {
@@ -35,8 +36,8 @@ class VersionSelectorFactoryTest extends LoggerTestCase
      * @param ErrorCorrectionLevel $errorCorrectionLevel
      * @param class-string $expectedClass
      * @return void
-     * @dataProvider dataGetVersionSelector
      */
+    #[DataProvider('dataGetVersionSelector')]
     public function testGetVersionSelector(
         Mode $mode,
         ErrorCorrectionLevel $errorCorrectionLevel,

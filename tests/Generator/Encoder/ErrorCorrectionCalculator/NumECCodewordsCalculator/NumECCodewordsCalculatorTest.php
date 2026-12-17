@@ -9,6 +9,7 @@ use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Tests\Logger\LoggerTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class NumECCodewordsCalculatorTest extends LoggerTestCase
 {
@@ -27,8 +28,8 @@ class NumECCodewordsCalculatorTest extends LoggerTestCase
      * @param int $expectedNumEcCodewords
      * @return void
      * @throws MissingInfoException
-     * @dataProvider provideDataToCalculate
      */
+    #[DataProvider('provideDataToCalculate')]
     public function testCalculate(
         Version $version,
         ErrorCorrectionLevel $errorCorrectionLevel,

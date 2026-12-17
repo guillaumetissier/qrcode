@@ -10,6 +10,7 @@ use Guillaumetissier\QrCode\Spec\NonDataPositions;
 use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class DataCodewordPlacerTest extends TestCase
@@ -21,8 +22,8 @@ final class DataCodewordPlacerTest extends TestCase
      * @param string $expectedMatrix
      * @return void
      * @throws MissingInfoException
-     * @dataProvider dataPlace
      */
+    #[DataProvider('dataPlace')]
     public function testPlace(int $size, array $alreadySetPositions, string $data, string $expectedMatrix): void
     {
         $matrix = BitMatrix::empty($size);

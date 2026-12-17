@@ -11,6 +11,7 @@ use Guillaumetissier\BitString\BitStringInterface;
 use Guillaumetissier\QrCode\Common\Helper\BitStringFormatter;
 use Guillaumetissier\QrCode\Generator\Encoder\DataSplitter\DataBlockInterface;
 use Guillaumetissier\QrCode\Generator\Encoder\DataAssembler\DataAssembler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class DataAssemblerTest extends TestCase
@@ -27,9 +28,8 @@ final class DataAssemblerTest extends TestCase
      * @param array<BitStringInterface> $ecBlocks
      * @param BitStringImmutable $expected
      * @return void
-     *
-     * @dataProvider dataAssemble
      */
+    #[DataProvider('dataAssemble')]
     public function testAssemble(array $dataBlocks, array $ecBlocks, BitStringImmutable $expected): void
     {
         $this->assertSame($expected->toString(), $this->assembler->assemble($dataBlocks, $ecBlocks)->toString());

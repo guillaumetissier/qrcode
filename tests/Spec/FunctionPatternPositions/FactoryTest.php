@@ -4,6 +4,7 @@ namespace Guillaumetissier\QrCode\Tests\Spec\FunctionPatternPositions;
 
 use Guillaumetissier\QrCode\Spec\FunctionPatternPositions as P;
 use Guillaumetissier\QrCode\Enums\FunctionPatternType;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class FactoryTest extends TestCase
@@ -19,8 +20,8 @@ final class FactoryTest extends TestCase
      * @param FunctionPatternType $patternType
      * @param class-string $expectedPlacer
      * @return void
-     * @dataProvider dataCreatePatternPositions
      */
+    #[DataProvider('dataCreatePatternPositions')]
     public function testCreatePatternPositions(FunctionPatternType $patternType, string $expectedPlacer): void
     {
         $this->assertInstanceOf($expectedPlacer, $this->factory->createPatternPositions($patternType));

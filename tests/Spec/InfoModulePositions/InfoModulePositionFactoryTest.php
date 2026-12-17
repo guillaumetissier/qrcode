@@ -10,6 +10,7 @@ use Guillaumetissier\QrCode\Spec\InfoModulePositions\TopRightVersionInfoPosition
 use Guillaumetissier\QrCode\Spec\InfoModulePositions\VerticalFormatInfoPositions;
 use Guillaumetissier\QrCode\Enums\InformationModule;
 use Guillaumetissier\QrCode\Enums\Version;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class InfoModulePositionFactoryTest extends TestCase
@@ -25,9 +26,8 @@ final class InfoModulePositionFactoryTest extends TestCase
      * @param InformationModule $informationModule
      * @param Version $version
      * @param null|class-string $expectedClass
-     *
-     * @dataProvider dataCreateInfoModulePositions
      */
+    #[DataProvider('dataCreateInfoModulePositions')]
     public function testCreateInfoModulePositions(
         InformationModule $informationModule,
         Version $version,

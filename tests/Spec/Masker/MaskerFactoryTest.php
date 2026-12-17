@@ -13,6 +13,7 @@ use Guillaumetissier\QrCode\Spec\Masker\Masker6;
 use Guillaumetissier\QrCode\Spec\Masker\Masker7;
 use Guillaumetissier\QrCode\Spec\Masker\MaskerFactory;
 use Guillaumetissier\QrCode\Enums\Mask;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class MaskerFactoryTest extends TestCase
@@ -21,8 +22,8 @@ final class MaskerFactoryTest extends TestCase
      * @param Mask $mask
      * @param class-string $expectedInstance
      * @return void
-     * @dataProvider dataCreateMasker
      */
+    #[DataProvider('dataCreateMasker')]
     public function testCreateMasker(Mask $mask, string $expectedInstance): void
     {
         $this->assertInstanceOf($expectedInstance, MaskerFactory::create()->createMasker($mask));
