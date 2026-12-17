@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
+### Changed
+- The error correction codewords are computed with the new `guillaumetissier/reed-solomon` library
+  (`ReedSolomon::encode()` over GF(256), first consecutive root 0), which also provides the decoding the upcoming QR
+  code decoder needs. `galois-fields` stays a direct dependency (BCH codes of the format and version information),
+  now `^1.3.10` as required by `reed-solomon`. Generated QR codes are unchanged.
+
+### Removed
+- Internal classes of the generator replaced by `reed-solomon`: `GeneratorPolynomialFactory`,
+  `GeneratorPolynomialFactoryInterface`, `Gf256BinomialGenerator`, `RemainderCalculator` and
+  `RemainderCalculatorInterface` (namespace `Generator\Encoder\ErrorCorrectionCalculator`), and their tests.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added
