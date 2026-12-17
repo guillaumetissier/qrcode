@@ -21,7 +21,7 @@ composer require guillaumetissier/qrcode
 
 ```php
 use Guillaumetissier\QrCode\QrCodeGenerator;
-use Guillaumetissier\QrCode\Commands\Output\OutputOptions;
+use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptions;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 
 // Generate a QR code and save it to a file
@@ -59,8 +59,8 @@ QrCodeGenerator::create($logger, LogLevel::DEBUG)
 ### Output to browser (inline)
 
 ```php
-use Guillaumetissier\QrCode\Commands\Output\OutputOptions;
-use Guillaumetissier\QrCode\BitMatrixPainter\File\FileType;
+use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptions;
+use Guillaumetissier\QrCode\Generator\BitMatrixPainter\File\FileType;
 
 QrCodeGenerator::create()
     ->withData('Hello World')
@@ -71,28 +71,46 @@ QrCodeGenerator::create()
     ->generate();
 ```
 
+### Output to the console
+
+Without `FILENAME` nor `FILETYPE`, the QR code is printed in the console, ready to be scanned:
+
+```php
+QrCodeGenerator::create()
+    ->withData('https://example.com')
+    ->withOutputOptions(new OutputOptions([]))
+    ->generate();
+```
+
+Each character holds two modules, one above the other, so that the QR code stays square. The quiet zone
+is included and the colors are forced to black on white (ANSI codes), whatever the terminal theme.
+
 ### CLI
 
 ```bash
+# Print the QR code in the console
+php console.php app:generate-qrcode --txt="Hello World"
+
+# Save it to a file
 php console.php app:generate-qrcode \
-    --text="Hello World" \
-    --output="qrcode.png" \
+    --txt="Hello World" \
+    --out="qrcode.png" \
     --ecl=M \
     --scale=10 \
     --quality=80 \
-    --logLevel=warning
+    --log=warning
 ```
 
 #### CLI Options
 
 | Option | Shortcut | Description | Default |
 |--------|----------|-------------|---------|
-| `--text` | `-T` | Text to encode (**required**) | — |
-| `--output` | `-O` | Output filename (**required**) | — |
+| `--txt` | `-T` | Text to encode (**required**) | — |
+| `--out` | `-O` | Output filename (`.png`, `.jpg`, `.gif` or `.pdf`); printed in the console if omitted | — |
 | `--ecl` | `-E` | Error correction level: `L`, `M`, `Q`, `H` | `M` |
-| `--scale` | `-S` | Scale factor for the image (1–20) | `1` |
+| `--scale` | `-S` | Scale factor for the image (1–20) | `10` |
 | `--quality` | `-Q` | Image quality for JPG (1–100) | `80` |
-| `--logLevel` | `-L` | PSR-3 log level | `warning` |
+| `--log` | `-L` | PSR-3 log level | `warning` |
 
 ## Configuration
 
@@ -123,7 +141,8 @@ php console.php app:generate-qrcode \
 | `SCALE` | `int` | Module size in pixels (1–20) | `10` |
 | `QUALITY` | `int` | JPEG quality (1–100) | `80` |
 
-Either `FILENAME` or `FILETYPE` must be provided, but not both.
+With `FILENAME`, the QR code is saved to this file (its extension gives the format, `FILETYPE` is then ignored).
+With `FILETYPE` only, it is sent to the browser. With neither, it is printed in the console.
 
 ## Supported Encoding Modes
 
@@ -171,6 +190,50 @@ Data (string)
 │  - Console (ASCII)              │
 └─────────────────────────────────┘
 ```
+
+### Source layout
+
+```
+src/
+  QrCodeGenerator.php   entry point of the generator
+  Generator/            Encoder, BitMatrixBuilder, BitMatrixPainter, Commands (CLI and OutputOptions)
+  Spec/                 what ISO/IEC 18004 defines, shared by generation and decoding:
+                        codeword blocks, data codeword counts, function pattern and information
+                        module positions, non-data positions, version information, dark module, masks
+  BitString/            mode indicator, character count indicator, ECI header, padding, terminator…
+  Common/               BitMatrix, Position, helpers and traits
+  Enums/  Exception/  Logger/
+```
+
+`Spec/` and the shared folders do not depend on `Generator/`, so that a decoder can reuse them.
+
+## Upgrading from 0.x
+
+Version 1.0.0 moves classes to the layout above. `QrCodeGenerator`, `Enums\*`, `Exception\*` and `Logger\*` keep
+their namespace. Update the `use` statements of the other classes you use:
+
+| 0.x | 1.0 |
+|-----|-----|
+| `Guillaumetissier\QrCode\Commands\…` | `Guillaumetissier\QrCode\Generator\Commands\…` |
+| `Guillaumetissier\QrCode\Encoder\…` | `Guillaumetissier\QrCode\Generator\Encoder\…` |
+| `Guillaumetissier\QrCode\BitMatrixBuilder\…` | `Guillaumetissier\QrCode\Generator\BitMatrixBuilder\…` |
+| `Guillaumetissier\QrCode\BitMatrixPainter\…` | `Guillaumetissier\QrCode\Generator\BitMatrixPainter\…` |
+| `…\BitMatrixBuilder\BitMatrixCreator\BitMatrix` | `Guillaumetissier\QrCode\Common\BitMatrix` |
+| `…\Common\OutputOptionsDependentTrait` | `…\Generator\Commands\Output\OutputOptionsDependentTrait` |
+| `…\Encoder\DataSplitter\CodewordBlocks\…` | `Guillaumetissier\QrCode\Spec\CodewordBlocks\…` |
+| `…\Encoder\DataEncoder\DataCodewordsCounter\…` | `Guillaumetissier\QrCode\Spec\DataCodewordsCounter\…` |
+| `…\BitMatrixBuilder\FunctionPatterns\Placer\Positions\…` | `Guillaumetissier\QrCode\Spec\FunctionPatternPositions\…` |
+| `…\BitMatrixBuilder\InfoModules\Placer\Positions\…` | `Guillaumetissier\QrCode\Spec\InfoModulePositions\…` |
+| `…\BitMatrixBuilder\FunctionPatterns\NonDataPositions` | `Guillaumetissier\QrCode\Spec\NonDataPositions` |
+| `…\BitMatrixBuilder\InfoModules\VersionInfo`, `DarkModule` | `Guillaumetissier\QrCode\Spec\VersionInfo`, `DarkModule` |
+| `…\BitMatrixBuilder\BitMatrixMasker\Masker\…` | `Guillaumetissier\QrCode\Spec\Masker\…` |
+
+The factory interfaces moved with the classes they create, for instance
+`Encoder\DataSplitter\CodewordBlocksFactoryInterface` is now `Spec\CodewordBlocks\CodewordBlocksFactoryInterface`
+and `BitMatrixBuilder\BitMatrixMasker\MaskerFactoryInterface` is now `Spec\Masker\MaskerFactoryInterface`.
+
+For instance, `Commands\Output\OutputOptions` is now `Generator\Commands\Output\OutputOptions` and
+`BitMatrixPainter\File\FileType` is now `Generator\BitMatrixPainter\File\FileType`.
 
 ## Running Tests
 

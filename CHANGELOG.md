@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
+### Added
+- Output to the console: without filename nor file type, the QR code is printed in the terminal, two modules per
+  character (half blocks) so that it stays square, with its quiet zone and forced black on white colors, so that
+  it can be scanned. `--out` of `app:generate-qrcode` becomes optional: without it, the QR code is printed in the
+  console. `ConsolePainter` is rewritten for this purpose and created by `PainterFactory::createConsolePainter()`.
+
+### Changed
+- **Breaking:** `OutputOptions` without `filename` nor `fileType` no longer throws `InvalidOutputOptionsException`
+  and means console output; `OutputOptionsInterface::isConsole()` and
+  `PainterFactoryInterface::createConsolePainter()` are added.
+- **Breaking:** new source layout, to prepare a QR code decoder. The generator moves to `Generator/`
+  (`Encoder`, `BitMatrixBuilder`, `BitMatrixPainter`, `Commands`), and what ISO/IEC 18004 defines moves to
+  `Spec/` (codeword blocks, data codeword counts, function pattern and information module positions,
+  non-data positions, version information, dark module, masks), with `BitMatrix` in `Common/`. `Spec/` and
+  the shared folders do not depend on `Generator/`. `QrCodeGenerator`, `Enums`, `Exception` and `Logger` keep
+  their namespace; see "Upgrading from 0.x" in the README for the namespaces to update. Generated QR codes
+  are unchanged.
+- Tests: data providers are declared with the `#[DataProvider]` attribute instead of the `@dataProvider` annotation,
+  deprecated in PHPUnit 11 and no longer supported in PHPUnit 12.
+
+### Fixed
+- README: the CLI options are `--txt`, `--out` and `--log` (not `--text`, `--output` and `--logLevel`), and the
+  default scale is 10.
+- Tests: `NumericLowVersionSelectorTest` declared the namespace `Encoder\DataAnalyser\Version\Selector`
+  instead of `Guillaumetissier\QrCode\Tests\…`.
+
 ## [0.5.8] - 2026-12-15
 
 ### Fixed

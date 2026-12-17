@@ -7,6 +7,7 @@ use Guillaumetissier\QrCode\BitString\Padding;
 use Guillaumetissier\QrCode\Common\Helper\BitStringFormatter;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class PaddingTest extends TestCase
@@ -60,8 +61,8 @@ class PaddingTest extends TestCase
      * @param int $expectedBitCount
      * @return void
      * @throws MissingInfoException
-     * @dataProvider dataBitString
      */
+    #[DataProvider('dataBitString')]
     public function testBitString(
         int $dataBitCount,
         int $totalCodewords,

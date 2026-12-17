@@ -1,0 +1,70 @@
+<?php
+
+namespace Guillaumetissier\QrCode\Tests\Spec\Masker;
+
+use Exception;
+use Generator;
+use Guillaumetissier\QrCode\Common\BitMatrix;
+use Guillaumetissier\QrCode\Spec\Masker\MaskerInterface;
+use Guillaumetissier\QrCode\Spec\NonDataPositions;
+use Guillaumetissier\QrCode\Common\Position;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+abstract class MaskerTestCase extends TestCase
+{
+    protected MaskerInterface $masker;
+
+    public function setUp(): void
+    {
+        $this->masker = $this->createMasker();
+    }
+
+    abstract protected function createMasker(): MaskerInterface;
+
+    /**
+     * @param BitMatrix $matrix
+     * @param string $expected
+     * @return void
+     */
+    #[DataProvider('dataMask')]
+    public function testMask(BitMatrix $matrix, string $expected): void
+    {
+        $positions = NonDataPositions::empty();
+        $actual = $this->masker->withFunctionPatternPositions($positions)->mask($matrix);
+        $this->assertSame($expected, "$actual");
+    }
+
+    /**
+     * @return Generator
+     * @throws Exception
+     */
+    public static function dataMask(): Generator
+    {
+        throw new Exception('Should not be reached');
+    }
+
+    /**
+     * @param BitMatrix $matrix
+     * @param list<Position> $positions
+     * @param string $expected
+     * @return void
+     */
+    #[DataProvider('dataMaskWithFunctionPatternPositions')]
+    public function testMaskWithFunctionPatternPositions(BitMatrix $matrix, array $positions, string $expected): void
+    {
+        $actual = $this->masker
+            ->withFunctionPatternPositions(NonDataPositions::fromArray($positions))
+            ->mask($matrix);
+        $this->assertSame($expected, "$actual");
+    }
+
+    /**
+     * @return Generator
+     * @throws Exception
+     */
+    public static function dataMaskWithFunctionPatternPositions(): Generator
+    {
+        throw new Exception('Should not be reached');
+    }
+}

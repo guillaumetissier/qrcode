@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\QrCode;
 
-use Guillaumetissier\QrCode\BitMatrixPainter\BitMatrixPainter;
-use Guillaumetissier\QrCode\Commands\Output\OutputOptions;
+use Guillaumetissier\QrCode\Generator\BitMatrixPainter\BitMatrixPainter;
+use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptions;
 use Guillaumetissier\QrCode\Common\DataDependentTrait;
 use Guillaumetissier\QrCode\Common\ErrorCorrectionLevelDependentTrait;
-use Guillaumetissier\QrCode\Common\OutputOptionsDependentTrait;
-use Guillaumetissier\QrCode\Encoder\Encoder;
+use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptionsDependentTrait;
+use Guillaumetissier\QrCode\Generator\Encoder\Encoder;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 use Guillaumetissier\QrCode\Logger\LevelFilteredLogger;
-use Guillaumetissier\QrCode\BitMatrixBuilder\BitMatrixBuilder;
+use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\BitMatrixBuilder;
 use Psr\Log\LoggerInterface;
+use Guillaumetissier\QrCode\Generator\BitMatrixBuilderInterface;
+use Guillaumetissier\QrCode\Generator\BitMatrixPainterInterface;
+use Guillaumetissier\QrCode\Generator\EncoderInterface;
 
 final class QrCodeGenerator
 {
