@@ -26,7 +26,12 @@ final class GenerateQrCodeCommand extends Command
     {
         $this
             ->addOption('txt', 'T', InputOption::VALUE_REQUIRED, 'Text to encode and to convert into a QR code')
-            ->addOption('out', 'O', InputOption::VALUE_OPTIONAL, 'Name of the file to save the QR code image')
+            ->addOption(
+                'out',
+                'O',
+                InputOption::VALUE_OPTIONAL,
+                'Name of the file to save the QR code image (printed in the console if omitted)'
+            )
             ->addOption('log', 'L', InputOption::VALUE_OPTIONAL, 'Level of logs to display', LogLevel::WARNING)
             ->addOption('scale', 'S', InputOption::VALUE_OPTIONAL, 'Scale of the image [1-20]', 10)
             ->addOption('quality', 'Q', InputOption::VALUE_OPTIONAL, 'Quality of the image [1-100]', 80)
@@ -48,11 +53,11 @@ final class GenerateQrCodeCommand extends Command
             QrCodeGenerator::create($consoleLogger, $this->extractLogLevel($input))
                 ->withData($this->extractText($input))
                 ->withErrorCorrectionLevel(ErrorCorrectionLevel::from($this->extractEcl($input)))
-                ->withOutputOptions(new OutputOptions([
+                ->withOutputOptions(new OutputOptions(array_filter([
                     OutputOptions::FILENAME => $this->extractOutput($input),
                     OutputOptions::SCALE => $this->extractScale($input),
                     OutputOptions::QUALITY => $this->extractQuality($input),
-                ]))
+                ], fn(int|string|null $value): bool => $value !== null)))
                 ->generate()
             ;
 
@@ -80,13 +85,13 @@ final class GenerateQrCodeCommand extends Command
 
     /**
      * @param InputInterface $input
-     * @return string
-     * @throws MissingOption|InvalidInput
+     * @return string|null null to print the QR code in the console
+     * @throws InvalidInput
      */
-    private function extractOutput(InputInterface $input): string
+    private function extractOutput(InputInterface $input): ?string
     {
         if (!is_string($output = $input->getOption('out'))) {
-            throw new MissingOption('out');
+            return null;
         }
 
         $path = new Path($output);

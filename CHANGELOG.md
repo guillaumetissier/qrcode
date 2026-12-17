@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-16
+## [1.0.0] - 2026-12-17
+
+### Added
+- Output to the console: without filename nor file type, the QR code is printed in the terminal, two modules per
+  character (half blocks) so that it stays square, with its quiet zone and forced black on white colors, so that
+  it can be scanned. `--out` of `app:generate-qrcode` becomes optional: without it, the QR code is printed in the
+  console. `ConsolePainter` is rewritten for this purpose and created by `PainterFactory::createConsolePainter()`.
 
 ### Changed
+- **Breaking:** `OutputOptions` without `filename` nor `fileType` no longer throws `InvalidOutputOptionsException`
+  and means console output; `OutputOptionsInterface::isConsole()` and
+  `PainterFactoryInterface::createConsolePainter()` are added.
 - **Breaking:** new source layout, to prepare a QR code decoder. The generator moves to `Generator/`
   (`Encoder`, `BitMatrixBuilder`, `BitMatrixPainter`, `Commands`), and what ISO/IEC 18004 defines moves to
   `Spec/` (codeword blocks, data codeword counts, function pattern and information module positions,
@@ -19,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are unchanged.
 
 ### Fixed
+- README: the CLI options are `--txt`, `--out` and `--log` (not `--text`, `--output` and `--logLevel`), and the
+  default scale is 10.
 - Tests: `NumericLowVersionSelectorTest` declared the namespace `Encoder\DataAnalyser\Version\Selector`
   instead of `Guillaumetissier\QrCode\Tests\…`.
 

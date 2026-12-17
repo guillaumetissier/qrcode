@@ -34,9 +34,6 @@ final class OutputOptions implements OutputOptionsInterface
         if (isset($options[self::FILETYPE]) && $options[self::FILETYPE] instanceof FileType) {
             $this->fileType = $options[self::FILETYPE];
         }
-        if (!$this->filename && !$this->fileType) {
-            throw InvalidOutputOptionsException::allVariablesNull(['filename', 'fileType']);
-        }
         if (is_int($options[self::QUALITY] ?? false)) {
             if ($options[self::QUALITY] < 1 || $options[self::QUALITY] > 100) {
                 throw InvalidOutputOptionsException::outOfRange('quality', $options[self::QUALITY], 1, 100);
@@ -57,7 +54,7 @@ final class OutputOptions implements OutputOptionsInterface
      */
     public function contentType(): ?string
     {
-        if ($this->filename) {
+        if ($this->filename || $this->isConsole()) {
             return null;
         }
 
@@ -91,6 +88,14 @@ final class OutputOptions implements OutputOptionsInterface
         }
 
         return $this->fileType;
+    }
+
+    /**
+     * Without filename nor file type, the QR code is printed in the console.
+     */
+    public function isConsole(): bool
+    {
+        return !$this->filename && !$this->fileType instanceof FileType;
     }
 
     public function quality(): int

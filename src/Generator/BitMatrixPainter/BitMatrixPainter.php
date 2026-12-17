@@ -46,6 +46,13 @@ final class BitMatrixPainter implements BitMatrixPainterInterface
     {
         $outputOptions = $this->outputOptions();
 
+        if ($outputOptions->isConsole()) {
+            $this->logger?->notice('------ Printing matrix in the console ------', ['class' => self::class]);
+            $this->painterFactory->createConsolePainter()->paint($matrix);
+
+            return;
+        }
+
         $this->logger?->notice('------ Creating canvas ------', ['class' => self::class]);
 
         $fileType = $outputOptions->fileType();

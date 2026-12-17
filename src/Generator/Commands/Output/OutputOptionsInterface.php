@@ -14,6 +14,8 @@ interface OutputOptionsInterface
 
     public function fileType(): FileType;
 
+    public function isConsole(): bool;
+
     public function quality(): int;
 
     public function scale(): int;
