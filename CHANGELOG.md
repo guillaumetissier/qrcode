@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the shared folders do not depend on `Generator/`. `QrCodeGenerator`, `Enums`, `Exception` and `Logger` keep
   their namespace; see "Upgrading from 0.x" in the README for the namespaces to update. Generated QR codes
   are unchanged.
+- Tests: data providers are declared with the `#[DataProvider]` attribute instead of the `@dataProvider` annotation,
+  deprecated in PHPUnit 11 and no longer supported in PHPUnit 12.
 
 ### Fixed
 - README: the CLI options are `--txt`, `--out` and `--log` (not `--text`, `--output` and `--logLevel`), and the

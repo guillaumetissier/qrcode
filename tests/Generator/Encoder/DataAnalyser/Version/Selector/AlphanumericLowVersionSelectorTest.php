@@ -6,6 +6,7 @@ use Guillaumetissier\QrCode\Tests\Logger\LoggerTestCase;
 use Guillaumetissier\QrCode\Generator\Encoder\DataAnalyser\Version\Selector\AlphanumericLowVersionSelector;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class AlphanumericLowVersionSelectorTest extends LoggerTestCase
 {
@@ -20,8 +21,8 @@ class AlphanumericLowVersionSelectorTest extends LoggerTestCase
 
     /**
      * @throws \Exception
-     * @dataProvider provideDataForSelectVersion
      */
+    #[DataProvider('provideDataForSelectVersion')]
     public function testSelectVersion(int $dataLength, Version $expectedVersion): void
     {
         $this->assertEquals($expectedVersion, $this->selector->selectVersion($dataLength));

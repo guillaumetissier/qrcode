@@ -3,6 +3,7 @@
 namespace Guillaumetissier\QrCode\Tests\BitString;
 
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Guillaumetissier\QrCode\BitString\ModeIndicator;
 use Guillaumetissier\QrCode\Enums\Mode;
@@ -15,9 +16,8 @@ class ModeIndicatorTest extends TestCase
      * @return void
      *
      * @throws MissingInfoException
-     *
-     * @dataProvider provideDataToToString
      */
+    #[DataProvider('provideDataToToString')]
     public function testToString(Mode $mode, string $expectedModeIndicator): void
     {
         $this->assertEquals(

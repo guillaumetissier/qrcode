@@ -8,6 +8,7 @@ use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Canvas\Image;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Canvas\PdfDocument;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\File\FileType;
 use Guillaumetissier\QrCode\Exception\ImageNotCreatedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class CanvasFactoryTest extends TestCase
@@ -17,8 +18,8 @@ class CanvasFactoryTest extends TestCase
      * @param class-string $expected
      * @return void
      * @throws ImageNotCreatedException
-     * @dataProvider dataCreateCanvas
      */
+    #[DataProvider('dataCreateCanvas')]
     public function testCreateCanvas(FileType $fileType, string $expected): void
     {
         $this->assertInstanceOf($expected, CanvasFactory::create()->createCanvas($fileType, 100));

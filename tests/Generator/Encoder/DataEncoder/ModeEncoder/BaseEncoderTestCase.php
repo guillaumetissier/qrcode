@@ -3,6 +3,7 @@
 namespace Guillaumetissier\QrCode\Tests\Generator\Encoder\DataEncoder\ModeEncoder;
 
 use Exception;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Guillaumetissier\QrCode\Generator\Encoder\DataEncoder\ModeEncoder\ModeEncoderInterface;
 
@@ -10,9 +11,7 @@ class BaseEncoderTestCase extends TestCase
 {
     protected ModeEncoderInterface $encoder;
 
-    /**
-     * @dataProvider provideDataToEncode
-     */
+    #[DataProvider('provideDataToEncode')]
     public function testEncode(string $data, string $expectedEncodedData): void
     {
         $this->assertEquals(

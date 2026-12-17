@@ -6,6 +6,7 @@ use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\InfoModules\Builder\Versi
 use Guillaumetissier\QrCode\Common\Helper\BitStringFormatter;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class VersionInfoBuilderTest extends TestCase
@@ -22,9 +23,8 @@ final class VersionInfoBuilderTest extends TestCase
      * @param ?string $expected
      * @return void
      * @throws MissingInfoException
-     *
-     * @dataProvider dataBuild
      */
+    #[DataProvider('dataBuild')]
     public function testBuild(Version $version, ?string $expected): void
     {
         $this->assertSame($expected, $this->builder->withVersion($version)->build()?->toString());

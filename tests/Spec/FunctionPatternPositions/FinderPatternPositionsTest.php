@@ -6,6 +6,7 @@ use Guillaumetissier\QrCode\Spec\FunctionPatternPositions\FinderPatternCenterPos
 use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class FinderPatternPositionsTest extends TestCase
@@ -22,8 +23,8 @@ final class FinderPatternPositionsTest extends TestCase
      * @param array<Position> $expectedPositions
      * @return void
      * @throws MissingInfoException
-     * @dataProvider dataPositions
      */
+    #[DataProvider('dataPositions')]
     public function testGetPositions(Version $version, array $expectedPositions): void
     {
         $p = 0;

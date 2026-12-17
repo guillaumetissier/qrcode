@@ -6,6 +6,7 @@ use Guillaumetissier\GaloisFields\Polynomial\PolynomialFormatter;
 use Guillaumetissier\QrCode\Tests\Logger\LoggerTestCase;
 use Guillaumetissier\QrCode\Generator\Encoder\ErrorCorrectionCalculator\GeneratorPolynomial\GeneratorPolynomialFactory;
 use Guillaumetissier\QrCode\Polynomial\Decorator\Gf256PolynomialDecorator;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class FactoryTest extends LoggerTestCase
 {
@@ -18,9 +19,7 @@ class FactoryTest extends LoggerTestCase
         $this->factory = GeneratorPolynomialFactory::create($this->logger);
     }
 
-    /**
-     * @dataProvider provideDataToTestCreate
-     */
+    #[DataProvider('provideDataToTestCreate')]
     public function testCreate(int $numECCodewords, string $expectedPolynomial): void
     {
         $actualPolynomial = $this->factory->createGeneratorPolynomial($numECCodewords);

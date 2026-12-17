@@ -4,6 +4,7 @@ namespace Guillaumetissier\QrCode\Tests\Generator\BitMatrixBuilder\FunctionPatte
 
 use Guillaumetissier\QrCode\Enums\FunctionPatternType;
 use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\FunctionPatterns\Placer as P;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class FactoryTest extends TestCase
@@ -19,8 +20,8 @@ final class FactoryTest extends TestCase
      * @param FunctionPatternType $patternType
      * @param class-string $expectedPlacer
      * @return void
-     * @dataProvider dataCreatePatternPlacer
      */
+    #[DataProvider('dataCreatePatternPlacer')]
     public function testCreatePatternPlacer(FunctionPatternType $patternType, string $expectedPlacer): void
     {
         $this->assertInstanceOf($expectedPlacer, $this->factory->createPatternPlacer($patternType));

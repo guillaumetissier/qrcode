@@ -11,6 +11,7 @@ use Guillaumetissier\QrCode\Generator\Encoder\DataSplitter\DataSplitter;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class DataSplitterTest extends TestCase
@@ -30,9 +31,8 @@ final class DataSplitterTest extends TestCase
      * @return void
      *
      * @throws MissingInfoException
-     *
-     * @dataProvider dataSplit
      */
+    #[DataProvider('dataSplit')]
     public function testSplit(
         Version $version,
         ErrorCorrectionLevel $ecl,

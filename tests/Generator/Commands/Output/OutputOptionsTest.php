@@ -18,9 +18,8 @@ class OutputOptionsTest extends TestCase
      * @return void
      * @throws InvalidOutputOptionsException
      * @throws MissingInfoException
-     *
-     * @dataProvider dataGetContentType
      */
+    #[DataProvider('dataGetContentType')]
     public function testGetContentType(array $options, ?string $expectedContentType): void
     {
         $outputOptions = new OutputOptions($options);
@@ -54,9 +53,8 @@ class OutputOptionsTest extends TestCase
      * @throws InvalidOutputOptionsException
      * @throws MissingInfoException
      * @throws UnhandledFileTypeException
-     *
-     * @dataProvider dataGetters
      */
+    #[DataProvider('dataGetters')]
     public function testGetters(
         array $options,
         ?string $expectedFilename,

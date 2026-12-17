@@ -2,6 +2,7 @@
 
 namespace Guillaumetissier\QrCode\Tests\Generator\Encoder\DataEncoder\ModeEncoder;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Guillaumetissier\QrCode\Generator\Encoder\DataEncoder\ModeEncoder\AlphanumericEncoder;
 use Guillaumetissier\QrCode\Generator\Encoder\DataEncoder\ModeEncoder\ByteEncoder;
@@ -23,8 +24,8 @@ class ModeEncoderFactoryTest extends TestCase
      * @param Mode $mode
      * @param class-string $expectedEncoderClass
      * @return void
-     * @dataProvider provideDataToGetEncoder
      */
+    #[DataProvider('provideDataToGetEncoder')]
     public function testGetEncoder(Mode $mode, string $expectedEncoderClass): void
     {
         $this->assertInstanceOf($expectedEncoderClass, $this->factory->getModeEncoder($mode));

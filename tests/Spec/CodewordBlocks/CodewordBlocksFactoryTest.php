@@ -5,6 +5,7 @@ namespace Guillaumetissier\QrCode\Tests\Spec\CodewordBlocks;
 use Guillaumetissier\QrCode\Spec\CodewordBlocks as CB;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Tests\Logger\LoggerTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class CodewordBlocksFactoryTest extends LoggerTestCase
 {
@@ -21,9 +22,9 @@ class CodewordBlocksFactoryTest extends LoggerTestCase
      * @param Version $version
      * @param class-string $expectedClass
      *
-     * @dataProvider provideDataToTestGetCodewordsAssembler
      * @throws \Exception
      */
+    #[DataProvider('provideDataToTestGetCodewordsAssembler')]
     public function testGetCodewordsAssembler(Version $version, string $expectedClass): void
     {
         $this->assertInstanceOf(

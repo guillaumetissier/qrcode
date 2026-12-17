@@ -4,6 +4,7 @@ namespace Guillaumetissier\QrCode\Tests\Generator\BitMatrixBuilder\BitMatrixCrea
 
 use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\BitMatrixCreator\BitMatrixCreator;
 use Guillaumetissier\QrCode\Enums\Version;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class BitMatrixCreatorTest extends TestCase
@@ -15,9 +16,7 @@ final class BitMatrixCreatorTest extends TestCase
         $this->bitMatrixCreator = BitMatrixCreator::create();
     }
 
-    /**
-     * @dataProvider dataCalculate
-     */
+    #[DataProvider('dataCalculate')]
     public function testCalculate(Version $version, int $expectedSize): void
     {
         $matrix = $this->bitMatrixCreator->withVersion($version)->createEmptyMatrix();

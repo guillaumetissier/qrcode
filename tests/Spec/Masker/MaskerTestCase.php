@@ -8,6 +8,7 @@ use Guillaumetissier\QrCode\Common\BitMatrix;
 use Guillaumetissier\QrCode\Spec\Masker\MaskerInterface;
 use Guillaumetissier\QrCode\Spec\NonDataPositions;
 use Guillaumetissier\QrCode\Common\Position;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 abstract class MaskerTestCase extends TestCase
@@ -25,8 +26,8 @@ abstract class MaskerTestCase extends TestCase
      * @param BitMatrix $matrix
      * @param string $expected
      * @return void
-     * @dataProvider dataMask
      */
+    #[DataProvider('dataMask')]
     public function testMask(BitMatrix $matrix, string $expected): void
     {
         $positions = NonDataPositions::empty();
@@ -48,10 +49,8 @@ abstract class MaskerTestCase extends TestCase
      * @param list<Position> $positions
      * @param string $expected
      * @return void
-     *
-     * @dataProvider dataMaskWithFunctionPatternPositions
-     *
      */
+    #[DataProvider('dataMaskWithFunctionPatternPositions')]
     public function testMaskWithFunctionPatternPositions(BitMatrix $matrix, array $positions, string $expected): void
     {
         $actual = $this->masker

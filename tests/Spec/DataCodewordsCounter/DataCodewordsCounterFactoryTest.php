@@ -8,6 +8,7 @@ use Guillaumetissier\QrCode\Spec\DataCodewordsCounter\EclLowDataCodewordsCounter
 use Guillaumetissier\QrCode\Spec\DataCodewordsCounter\EclMediumDataCodewordsCounter;
 use Guillaumetissier\QrCode\Spec\DataCodewordsCounter\EclQuartileDataCodewordsCounter;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class DataCodewordsCounterFactoryTest extends TestCase
@@ -23,8 +24,8 @@ class DataCodewordsCounterFactoryTest extends TestCase
      * @param ErrorCorrectionLevel $errorCorrectionLevel
      * @param class-string $expectedClass
      * @return void
-     * @dataProvider dataGetDataCodewordsCounter
      */
+    #[DataProvider('dataGetDataCodewordsCounter')]
     public function testGetDataCodewordsCounter(ErrorCorrectionLevel $errorCorrectionLevel, string $expectedClass): void
     {
         $this->assertInstanceOf($expectedClass, $this->factory->getDataCodewordsCounter($errorCorrectionLevel));
