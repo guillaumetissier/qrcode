@@ -10,4 +10,6 @@ use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Painter\PainterInterface;
 interface PainterFactoryInterface
 {
     public function createPainter(FileType $fileType): PainterInterface;
+
+    public function createConsolePainter(): PainterInterface;
 }

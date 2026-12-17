@@ -33,4 +33,9 @@ final class PainterFactory implements PainterFactoryInterface
             FileType::PDF => new PdfDocumentPainter(),
         };
     }
+
+    public function createConsolePainter(): PainterInterface
+    {
+        return new ConsolePainter();
+    }
 }

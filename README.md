@@ -71,28 +71,46 @@ QrCodeGenerator::create()
     ->generate();
 ```
 
+### Output to the console
+
+Without `FILENAME` nor `FILETYPE`, the QR code is printed in the console, ready to be scanned:
+
+```php
+QrCodeGenerator::create()
+    ->withData('https://example.com')
+    ->withOutputOptions(new OutputOptions([]))
+    ->generate();
+```
+
+Each character holds two modules, one above the other, so that the QR code stays square. The quiet zone
+is included and the colors are forced to black on white (ANSI codes), whatever the terminal theme.
+
 ### CLI
 
 ```bash
+# Print the QR code in the console
+php console.php app:generate-qrcode --txt="Hello World"
+
+# Save it to a file
 php console.php app:generate-qrcode \
-    --text="Hello World" \
-    --output="qrcode.png" \
+    --txt="Hello World" \
+    --out="qrcode.png" \
     --ecl=M \
     --scale=10 \
     --quality=80 \
-    --logLevel=warning
+    --log=warning
 ```
 
 #### CLI Options
 
 | Option | Shortcut | Description | Default |
 |--------|----------|-------------|---------|
-| `--text` | `-T` | Text to encode (**required**) | — |
-| `--output` | `-O` | Output filename (**required**) | — |
+| `--txt` | `-T` | Text to encode (**required**) | — |
+| `--out` | `-O` | Output filename (`.png`, `.jpg`, `.gif` or `.pdf`); printed in the console if omitted | — |
 | `--ecl` | `-E` | Error correction level: `L`, `M`, `Q`, `H` | `M` |
-| `--scale` | `-S` | Scale factor for the image (1–20) | `1` |
+| `--scale` | `-S` | Scale factor for the image (1–20) | `10` |
 | `--quality` | `-Q` | Image quality for JPG (1–100) | `80` |
-| `--logLevel` | `-L` | PSR-3 log level | `warning` |
+| `--log` | `-L` | PSR-3 log level | `warning` |
 
 ## Configuration
 
@@ -123,7 +141,8 @@ php console.php app:generate-qrcode \
 | `SCALE` | `int` | Module size in pixels (1–20) | `10` |
 | `QUALITY` | `int` | JPEG quality (1–100) | `80` |
 
-Either `FILENAME` or `FILETYPE` must be provided, but not both.
+With `FILENAME`, the QR code is saved to this file (its extension gives the format, `FILETYPE` is then ignored).
+With `FILETYPE` only, it is sent to the browser. With neither, it is printed in the console.
 
 ## Supported Encoding Modes
 

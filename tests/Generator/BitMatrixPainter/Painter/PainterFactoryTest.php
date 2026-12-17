@@ -3,6 +3,7 @@
 namespace Guillaumetissier\QrCode\Tests\Generator\BitMatrixPainter\Painter;
 
 use Generator;
+use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Painter\ConsolePainter;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\File\FileType;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Painter\ImagePainter;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Painter\PainterFactory;
@@ -28,5 +29,10 @@ class PainterFactoryTest extends TestCase
         yield [FileType::GIF, ImagePainter::class];
         yield [FileType::JPG, ImagePainter::class];
         yield [FileType::PNG, ImagePainter::class];
+    }
+
+    public function testCreateConsolePainter(): void
+    {
+        $this->assertInstanceOf(ConsolePainter::class, PainterFactory::create()->createConsolePainter());
     }
 }

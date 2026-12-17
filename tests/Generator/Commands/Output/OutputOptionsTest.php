@@ -7,6 +7,7 @@ use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptions;
 use Guillaumetissier\QrCode\Exception\InvalidOutputOptionsException;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Exception\UnhandledFileTypeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class OutputOptionsTest extends TestCase
@@ -39,6 +40,7 @@ class OutputOptionsTest extends TestCase
             [[OutputOptions::FILETYPE => FileType::PNG, 'foo' => 'bar'], 'image/png'],
             [[OutputOptions::FILETYPE => FileType::PDF, 'foo' => 'bar'], 'application/pdf'],
             [[OutputOptions::FILETYPE => FileType::PDF, OutputOptions::FILENAME => 'some/filename.jpeg'], null],
+            [[], null],
         ];
     }
 
@@ -113,6 +115,29 @@ class OutputOptionsTest extends TestCase
                 80,
                 10
             ],
+        ];
+    }
+
+    /**
+     * @param array<string, FileType|int|string> $options
+     * @throws InvalidOutputOptionsException
+     */
+    #[DataProvider('dataIsConsole')]
+    public function testIsConsole(array $options, bool $expected): void
+    {
+        $this->assertSame($expected, (new OutputOptions($options))->isConsole());
+    }
+
+    /**
+     * @return array<string, array{array<string, FileType|int|string>, bool}>
+     */
+    public static function dataIsConsole(): array
+    {
+        return [
+            'no option' => [[], true],
+            'scale and quality only' => [[OutputOptions::SCALE => 2, OutputOptions::QUALITY => 50], true],
+            'filename' => [[OutputOptions::FILENAME => 'some/filename.png'], false],
+            'file type' => [[OutputOptions::FILETYPE => FileType::PDF], false],
         ];
     }
 }
