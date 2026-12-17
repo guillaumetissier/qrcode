@@ -4,32 +4,34 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\QrCode\Generator\Encoder\ErrorCorrectionCalculator;
 
-use Guillaumetissier\BitString\BitString;
+use Guillaumetissier\BitString\BitStringImmutable;
 use Guillaumetissier\BitString\BitStringInterface;
+use Guillaumetissier\GaloisFields\GaloisField;
 use Guillaumetissier\QrCode\Common\Helper\BitStringFormatter;
 use Guillaumetissier\QrCode\Generator\Encoder\DataSplitter\DataBlockInterface;
-use Guillaumetissier\QrCode\Generator\Encoder\ErrorCorrectionCalculator\GeneratorPolynomial\GeneratorPolynomialFactory;
-use Guillaumetissier\QrCode\Generator\Encoder\ErrorCorrectionCalculator\GeneratorPolynomial\{
-    GeneratorPolynomialFactoryInterface,
-};
-use Guillaumetissier\QrCode\Generator\Encoder\ErrorCorrectionCalculator\RemainderCalculator\RemainderCalculator;
 use Guillaumetissier\QrCode\Generator\Encoder\ErrorCorrectionCalculatorInterface;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
+use Guillaumetissier\ReedSolomon\ReedSolomon;
 
+/**
+ * ISO/IEC 18004:2015 §7.5.2: the error correction codewords of a block are the Reed-Solomon code of its data
+ * codewords over GF(256) (primitive polynomial 0x11D), with the generator polynomial (x - α^0)(x - α^1)…
+ */
 final class ErrorCorrectionCalculator implements ErrorCorrectionCalculatorInterface
 {
+    private const BITS_PER_CODEWORD = 8;
+    private const FIRST_CONSECUTIVE_ROOT = 0;
+
     public static function create(?IOLoggerInterface $logger = null): self
     {
         return new ErrorCorrectionCalculator(
-            GeneratorPolynomialFactory::create($logger),
-            RemainderCalculator::create($logger),
+            ReedSolomon::create(new GaloisField(256), self::FIRST_CONSECUTIVE_ROOT),
             $logger
         );
     }
 
     private function __construct(
-        private readonly GeneratorPolynomialFactoryInterface $generatorPolynomialFactory,
-        private readonly RemainderCalculatorInterface $remainderCalculator,
+        private readonly ReedSolomon $reedSolomon,
         private readonly ?IOLoggerInterface $logger = null,
     ) {
     }
@@ -48,22 +50,24 @@ final class ErrorCorrectionCalculator implements ErrorCorrectionCalculatorInterf
             ['class' => self::class]
         );
 
-        $this->logger?->info('Create Generator Polynomial', ['class' => self::class]);
+        $ecCodewords = $this->reedSolomon->encode(
+            array_map(
+                fn(string $codeword): int => (int) bindec($codeword),
+                str_split($dataBlock->data()->toString(), self::BITS_PER_CODEWORD)
+            ),
+            $dataBlock->numErrorCorrectionCodewords()
+        );
 
-        $generatorPolynomial = $this->generatorPolynomialFactory
-            ->createGeneratorPolynomial($dataBlock->numErrorCorrectionCodewords());
-
-        $this->logger?->info('Calculate Remainder', ['class' => self::class]);
-
-        $remainder = $this->remainderCalculator
-            ->withGeneratorPolynomial($generatorPolynomial)
-            ->calculate($dataBlock->data());
+        $errorCorrection = BitStringImmutable::fromString(implode('', array_map(
+            fn(int $codeword): string => sprintf('%08b', $codeword),
+            $ecCodewords
+        )));
 
         $this->logger?->output(
-            "Remainder =" . PHP_EOL . BitStringFormatter::format($remainder),
+            "Error correction =" . PHP_EOL . BitStringFormatter::format($errorCorrection),
             ['class' => self::class]
         );
 
-        return $remainder;
+        return $errorCorrection;
     }
 }
