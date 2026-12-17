@@ -4,13 +4,12 @@ namespace Guillaumetissier\QrCode\Tests\BitString;
 
 use Guillaumetissier\QrCode\BitString\MaskReference;
 use Guillaumetissier\QrCode\Enums\Mask;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class MaskReferenceTest extends TestCase
 {
-    /**
-     * @dataProvider provideDataToToString
-     */
+    #[DataProvider('provideDataToToString')]
     public function testToString(Mask $mask, string $expectedModeIndicator): void
     {
         $this->assertEquals($expectedModeIndicator, MaskReference::create(null, $mask)->bitString()->toString());

@@ -4,6 +4,7 @@ namespace Guillaumetissier\QrCode\Tests\Logger;
 
 use Guillaumetissier\QrCode\Logger\LevelFilteredLogger;
 use PHPUnit\Framework\MockObject\Exception;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
@@ -17,9 +18,7 @@ class LevelFilteredLoggerTest extends TestCase
         $this->logger = new LevelFilteredLogger();
     }
 
-    /**
-     * @dataProvider provideDataToDebug
-     */
+    #[DataProvider('provideDataToDebug')]
     public function testDebug(string $level, bool $expectedMethodCalled): void
     {
         $this->logger->setLogger($this->getLogger('debug', $expectedMethodCalled));
@@ -44,9 +43,7 @@ class LevelFilteredLoggerTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideDataToInfo
-     */
+    #[DataProvider('provideDataToInfo')]
     public function testInfo(string $level, bool $expectedMethodCalled): void
     {
         $this->logger->setLogger($this->getLogger('info', $expectedMethodCalled));
@@ -71,9 +68,7 @@ class LevelFilteredLoggerTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideDataToNotice
-     */
+    #[DataProvider('provideDataToNotice')]
     public function testNotice(string $level, bool $expectedMethodCalled): void
     {
         $this->logger->setLogger($this->getLogger('notice', $expectedMethodCalled));
@@ -98,9 +93,7 @@ class LevelFilteredLoggerTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideDataToWarning
-     */
+    #[DataProvider('provideDataToWarning')]
     public function testWarning(string $level, bool $expectedMethodCalled): void
     {
         $this->logger->setLogger($this->getLogger('warning', $expectedMethodCalled));
@@ -125,9 +118,7 @@ class LevelFilteredLoggerTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideDataToError
-     */
+    #[DataProvider('provideDataToError')]
     public function testError(string $level, bool $expectedMethodCalled): void
     {
         $this->logger->setLogger($this->getLogger('error', $expectedMethodCalled));
@@ -152,9 +143,7 @@ class LevelFilteredLoggerTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideDataToCritical
-     */
+    #[DataProvider('provideDataToCritical')]
     public function testCritical(string $level, bool $expectedMethodCalled): void
     {
         $this->logger->setLogger($this->getLogger('critical', $expectedMethodCalled));
@@ -179,9 +168,7 @@ class LevelFilteredLoggerTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideDataToAlert
-     */
+    #[DataProvider('provideDataToAlert')]
     public function testAlert(string $level, bool $expectedMethodCalled): void
     {
         $this->logger->setLogger($this->getLogger('alert', $expectedMethodCalled));
@@ -206,9 +193,7 @@ class LevelFilteredLoggerTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideDataToEmergency
-     */
+    #[DataProvider('provideDataToEmergency')]
     public function testEmergency(string $level, bool $expectedMethodCalled): void
     {
         $this->logger->setLogger($this->getLogger('emergency', $expectedMethodCalled));

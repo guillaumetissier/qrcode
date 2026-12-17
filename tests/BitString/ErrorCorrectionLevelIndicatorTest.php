@@ -5,6 +5,7 @@ namespace Guillaumetissier\QrCode\Tests\BitString;
 use Guillaumetissier\QrCode\BitString\ErrorCorrectionLevelIndicator;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ErrorCorrectionLevelIndicatorTest extends TestCase
@@ -15,9 +16,8 @@ class ErrorCorrectionLevelIndicatorTest extends TestCase
      * @return void
      *
      * @throws MissingInfoException
-     *
-     * @dataProvider dataToString
      */
+    #[DataProvider('dataToString')]
     public function testToString(ErrorCorrectionLevel $ecl, string $expected): void
     {
         $this->assertEquals(

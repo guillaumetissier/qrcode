@@ -3,6 +3,7 @@
 namespace Guillaumetissier\QrCode\Tests\BitString;
 
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Guillaumetissier\QrCode\BitString\CharCountIndicator;
 use Guillaumetissier\QrCode\Enums\Mode;
@@ -18,9 +19,8 @@ class CharCountIndicatorTest extends TestCase
      * @return void
      *
      * @throws MissingInfoException
-     *
-     * @dataProvider dataToString
      */
+    #[DataProvider('dataToString')]
     public function testToString(Mode $mode, Version $version, string $data, string $expected): void
     {
         $this->assertEquals(
@@ -66,9 +66,8 @@ class CharCountIndicatorTest extends TestCase
      * @return void
      *
      * @throws MissingInfoException
-     *
-     * @dataProvider dataBitCount
      */
+    #[DataProvider('dataBitCount')]
     public function testBitCount(Mode $mode, Version $version, string $data, int $expected): void
     {
         $this->assertEquals(
