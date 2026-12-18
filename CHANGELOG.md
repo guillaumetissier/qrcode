@@ -30,8 +30,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPositions` and its interface move to
   `Spec\DataCodewordPositions\`, `Generator\BitMatrixBuilder\InfoModules\Builder\FormatInfoBuilder` and
   `VersionInfoBuilder` and their interfaces (`Generator\BitMatrixBuilder\FormatInfoBuilderInterface`,
-  `VersionInfoBuilderInterface`) move to `Spec\InfoBuilder\`. Code that uses these internal classes directly
-  must update its `use` statements.
+  `VersionInfoBuilderInterface`) move to `Spec\InfoBuilder\`.
+- README: new "Backward compatibility" section, which defines the public API covered by Semantic Versioning;
+  the other classes are internal.
+
+### Deprecated
+- The former names of the classes moved to `Spec/`: they remain as aliases that trigger an `E_USER_DEPRECATED`
+  notice, and will be removed in 2.0.0.
 
 ## [1.1.0] - 2026-12-17
 
