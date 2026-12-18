@@ -116,4 +116,30 @@ class CharCountIndicatorTest extends TestCase
 
         return $result;
     }
+
+    #[DataProvider('dataBitLength')]
+    public function testBitLength(Mode $mode, Version $version, int $expected): void
+    {
+        $this->assertSame($expected, CharCountIndicator::bitLength($mode, $version));
+    }
+
+    /**
+     * ISO/IEC 18004:2015 Table 3.
+     *
+     * @return array<string, array{Mode, Version, int}>
+     */
+    public static function dataBitLength(): array
+    {
+        return [
+            'numeric V9' => [Mode::NUMERIC, Version::V09, 10],
+            'numeric V10' => [Mode::NUMERIC, Version::V10, 12],
+            'numeric V27' => [Mode::NUMERIC, Version::V27, 14],
+            'alphanumeric V1' => [Mode::ALPHANUMERIC, Version::V01, 9],
+            'alphanumeric V26' => [Mode::ALPHANUMERIC, Version::V26, 11],
+            'alphanumeric V40' => [Mode::ALPHANUMERIC, Version::V40, 13],
+            'byte V9' => [Mode::BYTE, Version::V09, 8],
+            'byte V10' => [Mode::BYTE, Version::V10, 16],
+            'byte V40' => [Mode::BYTE, Version::V40, 16],
+        ];
+    }
 }
