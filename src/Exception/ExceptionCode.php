@@ -17,4 +17,5 @@ enum ExceptionCode: int
     case UNHANDLED_FILE_TYPE = 9;
     case UNKNOWN_MODE = 10;
     case UNKNOWN_VERSION = 11;
+    case DECODING_FAILED = 12;
 }

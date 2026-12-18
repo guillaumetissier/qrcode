@@ -11,8 +11,8 @@ use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\BitMatrixMasker\BitMatrix
 use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPlacer;
 use Guillaumetissier\QrCode\Spec\NonDataPositions;
 use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\FunctionPatterns\Placer\PatternPlacerFactory;
-use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\InfoModules\Builder\FormatInfoBuilder;
-use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\InfoModules\Builder\VersionInfoBuilder;
+use Guillaumetissier\QrCode\Spec\InfoBuilder\FormatInfoBuilder;
+use Guillaumetissier\QrCode\Spec\InfoBuilder\VersionInfoBuilder;
 use Guillaumetissier\QrCode\Spec\DarkModule;
 use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\InfoModules\InfoModulePlacerFactory;
 use Guillaumetissier\QrCode\Spec\InfoModulePositions\InfoModulePositionFactory;
@@ -26,6 +26,8 @@ use Guillaumetissier\QrCode\Enums\InformationModule;
 use Guillaumetissier\QrCode\Enums\Mask;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
+use Guillaumetissier\QrCode\Spec\InfoBuilder\FormatInfoBuilderInterface;
+use Guillaumetissier\QrCode\Spec\InfoBuilder\VersionInfoBuilderInterface;
 
 final class BitMatrixBuilder implements BitMatrixBuilderInterface
 {

@@ -1,8 +1,8 @@
 <?php
 
-namespace Guillaumetissier\QrCode\Tests\Generator\BitMatrixBuilder\InfoModules\Builder;
+namespace Guillaumetissier\QrCode\Tests\Spec\InfoBuilder;
 
-use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\InfoModules\Builder\VersionInfoBuilder;
+use Guillaumetissier\QrCode\Spec\InfoBuilder\VersionInfoBuilder;
 use Guillaumetissier\QrCode\Common\Helper\BitStringFormatter;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;

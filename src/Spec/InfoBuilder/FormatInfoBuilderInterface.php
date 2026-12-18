@@ -1,6 +1,6 @@
 <?php
 
-namespace Guillaumetissier\QrCode\Generator\BitMatrixBuilder;
+namespace Guillaumetissier\QrCode\Spec\InfoBuilder;
 
 use Guillaumetissier\BitString\BitStringInterface;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;

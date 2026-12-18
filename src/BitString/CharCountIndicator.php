@@ -10,6 +10,7 @@ use Guillaumetissier\QrCode\Common\DataDependentTrait;
 use Guillaumetissier\QrCode\Common\ModeDependentTrait;
 use Guillaumetissier\QrCode\Common\VersionDependentTrait;
 use Guillaumetissier\QrCode\Enums\Mode;
+use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 
@@ -33,6 +34,26 @@ final class CharCountIndicator implements CharCountIndicatorInterface
     }
 
     /**
+     * ISO/IEC 18004:2015 §7.4.1, Table 3: number of bits of the character count indicator.
+     */
+    public static function bitLength(Mode $mode, Version $version): int
+    {
+        $versionRange = match (true) {
+            $version->value <= 9 => 0,
+            $version->value <= 26 => 1,
+            default => 2,
+        };
+
+        $bitLengths = match ($mode) {
+            Mode::NUMERIC => [10, 12, 14],
+            Mode::ALPHANUMERIC => [9, 11, 13],
+            Mode::BYTE => [8, 16, 16],
+        };
+
+        return $bitLengths[$versionRange];
+    }
+
+    /**
      * @throws MissingInfoException
      */
     public function bitString(): BitStringInterface
@@ -52,25 +73,7 @@ final class CharCountIndicator implements CharCountIndicatorInterface
             ]
         );
 
-        if ($version->value <= 9) {
-            $biCount = [
-                Mode::NUMERIC->value => 10,
-                Mode::ALPHANUMERIC->value => 9,
-                Mode::BYTE->value => 8
-            ][$mode->value];
-        } elseif ($version->value <= 26) {
-            $biCount = [
-                Mode::NUMERIC->value => 12,
-                Mode::ALPHANUMERIC->value => 11,
-                Mode::BYTE->value => 16
-            ][$mode->value];
-        } else {
-            $biCount = [
-                Mode::NUMERIC->value => 14,
-                Mode::ALPHANUMERIC->value => 13,
-                Mode::BYTE->value => 16
-            ][$mode->value];
-        }
+        $biCount = self::bitLength($mode, $version);
 
         $cci = BitStringImmutable::fromString(str_pad(decbin(strlen($data)), $biCount, '0', STR_PAD_LEFT));
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Guillaumetissier\QrCode\Generator\BitMatrixBuilder\DataCodewordPlacer;
+namespace Guillaumetissier\QrCode\Spec\DataCodewordPositions;
 
 use Generator;
 use Guillaumetissier\QrCode\Common\Position;

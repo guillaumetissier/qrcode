@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Guillaumetissier\QrCode\Generator\BitMatrixBuilder\InfoModules\Builder;
+namespace Guillaumetissier\QrCode\Spec\InfoBuilder;
 
 use Guillaumetissier\BitString\BitString;
 use Guillaumetissier\BitString\BitStringInterface;
 use Guillaumetissier\BitString\Converter\BitsConverter;
 use Guillaumetissier\GaloisFields\GaloisField;
 use Guillaumetissier\GaloisFields\Polynomial\Polynomial;
-use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\VersionInfoBuilderInterface;
 use Guillaumetissier\QrCode\Common\VersionDependentTrait;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;

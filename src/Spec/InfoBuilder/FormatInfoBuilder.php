@@ -1,13 +1,12 @@
 <?php
 
-namespace Guillaumetissier\QrCode\Generator\BitMatrixBuilder\InfoModules\Builder;
+namespace Guillaumetissier\QrCode\Spec\InfoBuilder;
 
 use Guillaumetissier\BitString\BitString;
 use Guillaumetissier\BitString\BitStringInterface;
 use Guillaumetissier\BitString\Converter\BitsConverter;
 use Guillaumetissier\GaloisFields\GaloisField;
 use Guillaumetissier\GaloisFields\Polynomial\Polynomial;
-use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\FormatInfoBuilderInterface;
 use Guillaumetissier\QrCode\BitString\ErrorCorrectionLevelIndicator;
 use Guillaumetissier\QrCode\BitString\ErrorCorrectionLevelIndicatorInterface;
 use Guillaumetissier\QrCode\BitString\MaskReference;

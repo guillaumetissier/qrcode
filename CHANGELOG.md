@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
+### Added
+- QR code decoder, first phase: `QrCodeDecoder::create()->withBitMatrix($bitMatrix)->decode()` reads a QR code back
+  from the matrix of its modules and returns a `DecodedQrCode` (text in UTF-8, version, error correction level,
+  mask, number of corrected codewords). `Decoder\BitMatrixReader` reads the version (from the size, checked
+  against the version information from version 7), the format information (closest of the 32 valid ones, up to 3
+  errors, from either copy), removes the mask and reads the codewords; `Decoder\Decoder` separates the blocks,
+  corrects them with `ReedSolomon::decode()` and decodes the numeric, alphanumeric and byte segments, with the
+  ECIs ISO/IEC 8859-1, UTF-8 and US-ASCII (bytes without ECI: UTF-8 when valid, else ISO/IEC 8859-1). Kanji,
+  structured append and FNC1 are not supported yet. Errors throw the new `DecodingException`
+  (`ExceptionCode::DECODING_FAILED`).
+- `NonDataPositions::forVersion()`: all the positions that do not hold data in a symbol of a given version, and
+  `NonDataPositions::count()`.
+- `CharCountIndicator::bitLength()`: length of the character count indicator for a mode and a version.
+- `Spec\AlphanumericCharset`: the 45 characters of the alphanumeric mode and their values, shared by the encoder
+  and the decoder.
+
+### Changed
+- Classes shared by the generator and the decoder move to `Spec/`, generated QR codes are unchanged:
+  `Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPositions` and its interface move to
+  `Spec\DataCodewordPositions\`, `Generator\BitMatrixBuilder\InfoModules\Builder\FormatInfoBuilder` and
+  `VersionInfoBuilder` and their interfaces (`Generator\BitMatrixBuilder\FormatInfoBuilderInterface`,
+  `VersionInfoBuilderInterface`) move to `Spec\InfoBuilder\`. Code that uses these internal classes directly
+  must update its `use` statements.
+
 ## [1.1.0] - 2026-12-17
 
 ### Changed
