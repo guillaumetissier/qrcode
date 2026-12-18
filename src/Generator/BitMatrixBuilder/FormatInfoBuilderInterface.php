@@ -1,16 +1,25 @@
 <?php
 
+/**
+ * Alias kept for backward compatibility: the class moved to Spec/ in 1.2.0.
+ *
+ * @deprecated since 1.2.0, will be removed in 2.0.0. Use instead:
+ *             \Guillaumetissier\QrCode\Spec\InfoBuilder\FormatInfoBuilderInterface
+ */
+
+declare(strict_types=1);
+
 namespace Guillaumetissier\QrCode\Generator\BitMatrixBuilder;
 
-use Guillaumetissier\BitString\BitStringInterface;
-use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
-use Guillaumetissier\QrCode\Enums\Mask;
+use Guillaumetissier\QrCode\Spec\InfoBuilder\FormatInfoBuilderInterface as Replacement;
 
-interface FormatInfoBuilderInterface
-{
-    public function withMask(Mask $mask): self;
+@trigger_error(
+    sprintf(
+        'Since guillaumetissier/qrcode 1.2.0: "%s" is deprecated, use "%s" instead.',
+        __NAMESPACE__ . '\FormatInfoBuilderInterface',
+        Replacement::class
+    ),
+    E_USER_DEPRECATED
+);
 
-    public function withErrorCorrectionLevel(ErrorCorrectionLevel $ecl): self;
-
-    public function build(): BitStringInterface;
-}
+class_alias(Replacement::class, __NAMESPACE__ . '\FormatInfoBuilderInterface');

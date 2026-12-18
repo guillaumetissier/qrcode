@@ -1,8 +1,8 @@
 <?php
 
-namespace Guillaumetissier\QrCode\Tests\Generator\BitMatrixBuilder\DataCodewordsPlacer;
+namespace Guillaumetissier\QrCode\Tests\Spec\DataCodewordPositions;
 
-use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPositions;
+use Guillaumetissier\QrCode\Spec\DataCodewordPositions\DataCodewordPositions;
 use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use PHPUnit\Framework\Attributes\DataProvider;

@@ -7,6 +7,7 @@ namespace Guillaumetissier\QrCode\Generator\Encoder\DataEncoder\ModeEncoder;
 use Guillaumetissier\BitString\BitString;
 use Guillaumetissier\BitString\BitStringInterface;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use Guillaumetissier\QrCode\Spec\AlphanumericCharset;
 
 final class AlphanumericEncoder extends AbstractModeEncoder
 {
@@ -20,7 +21,6 @@ final class AlphanumericEncoder extends AbstractModeEncoder
         }
 
         $dataBitString = BitString::empty();
-        $charMap = array_flip(str_split("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"));
         $length = strlen($this->data);
 
         $this->logger?->input("{$this->data} (length: {$length})", ['class' => self::class]);
@@ -28,10 +28,12 @@ final class AlphanumericEncoder extends AbstractModeEncoder
         for ($i = 0; $i < $length; $i += 2) {
             $chunk = substr($this->data, $i, 2);
             if (strlen($chunk) == 2) {
-                $value = $charMap[$chunk[0]] * 45 + $charMap[$chunk[1]];
+                $value = (int) AlphanumericCharset::valueOf($chunk[0]) * AlphanumericCharset::size()
+                    + (int) AlphanumericCharset::valueOf($chunk[1]);
                 $dataBitString->append(str_pad(decbin($value), 11, '0', STR_PAD_LEFT));
             } else {
-                $dataBitString->append(str_pad(decbin($charMap[$chunk[0]]), 6, '0', STR_PAD_LEFT));
+                $value = (int) AlphanumericCharset::valueOf($chunk[0]);
+                $dataBitString->append(str_pad(decbin($value), 6, '0', STR_PAD_LEFT));
             }
         }
 

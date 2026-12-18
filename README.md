@@ -85,6 +85,31 @@ QrCodeGenerator::create()
 Each character holds two modules, one above the other, so that the QR code stays square. The quiet zone
 is included and the colors are forced to black on white (ANSI codes), whatever the terminal theme.
 
+### Decoding
+
+`QrCodeDecoder` reads a QR code back from the matrix of its modules (a `BitMatrix`, dark module = 1, with or without
+its quiet zone). Decoding from an image comes in a next version.
+
+```php
+use Guillaumetissier\QrCode\QrCodeDecoder;
+
+$decoded = QrCodeDecoder::create()
+    ->withBitMatrix($bitMatrix)
+    ->decode();
+
+$decoded->text();                  // the text, in UTF-8
+$decoded->version();               // Version::V04
+$decoded->errorCorrectionLevel();  // ErrorCorrectionLevel::QUARTILE
+$decoded->mask();                  // Mask::MASK2
+$decoded->numCorrectedCodewords(); // codewords fixed by the error correction
+```
+
+The format and version information are read from either of their two copies, with up to 3 errors each, and each
+block is corrected with Reed-Solomon. Numeric, alphanumeric and byte segments are supported, with the ECIs
+ISO/IEC 8859-1, UTF-8 and US-ASCII; bytes without ECI are read as UTF-8 when they are valid UTF-8, else as
+ISO/IEC 8859-1. Kanji, structured append and FNC1 are not supported yet. A symbol that cannot be decoded throws a
+`DecodingException`.
+
 ### CLI
 
 ```bash
@@ -196,16 +221,37 @@ Data (string)
 ```
 src/
   QrCodeGenerator.php   entry point of the generator
+  QrCodeDecoder.php     entry point of the decoder
   Generator/            Encoder, BitMatrixBuilder, BitMatrixPainter, Commands (CLI and OutputOptions)
+  Decoder/              BitMatrixReader (version, format information, unmasking, codewords) and
+                        Decoder (deinterleaving, Reed-Solomon correction, segments decoding)
   Spec/                 what ISO/IEC 18004 defines, shared by generation and decoding:
                         codeword blocks, data codeword counts, function pattern and information
-                        module positions, non-data positions, version information, dark module, masks
+                        module positions, non-data positions, data codeword positions, format and
+                        version information, dark module, masks, alphanumeric character set
   BitString/            mode indicator, character count indicator, ECI header, padding, terminator…
   Common/               BitMatrix, Position, helpers and traits
   Enums/  Exception/  Logger/
 ```
 
-`Spec/` and the shared folders do not depend on `Generator/`, so that a decoder can reuse them.
+`Spec/` and the shared folders depend neither on `Generator/` nor on `Decoder/`.
+
+## Backward compatibility
+
+This library follows [Semantic Versioning](https://semver.org/). The backward compatibility promise covers its
+public API:
+
+- `QrCodeGenerator` and `QrCodeDecoder`, and the `DecodedQrCode` result of the decoder
+- `Generator\Commands\Output\OutputOptions` and `Generator\BitMatrixPainter\File\FileType`
+- `Common\BitMatrix`, the input of the decoder
+- `Enums\*` and `Exception\*`
+- the `app:generate-qrcode` command and its options
+
+Everything else (`Generator\Encoder`, `Generator\BitMatrixBuilder`, `Decoder\BitMatrixReader`, `Decoder\Decoder`,
+`Spec\*`, `BitString\*`…) is internal: it may change in a minor version, whether or not it is marked `@internal`.
+When an internal class moves, its former name is kept as a deprecated alias, when possible, until the next major
+version. For instance, the classes moved to `Spec\` in 1.2.0 (`DataCodewordPositions`, `FormatInfoBuilder`,
+`VersionInfoBuilder` and their interfaces) can still be used under their former name until 2.0.0.
 
 ## Upgrading from 0.x
 

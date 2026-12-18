@@ -10,6 +10,8 @@ use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\DataCodewordPlacerInterfa
 use Guillaumetissier\QrCode\Spec\NonDataPositionsInterface;
 use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
+use Guillaumetissier\QrCode\Spec\DataCodewordPositions\DataCodewordPositions;
+use Guillaumetissier\QrCode\Spec\DataCodewordPositions\DataCodewordPositionsInterface;
 
 final class DataCodewordPlacer implements DataCodewordPlacerInterface
 {

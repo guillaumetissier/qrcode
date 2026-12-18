@@ -1,8 +1,8 @@
 <?php
 
-namespace Guillaumetissier\QrCode\Tests\Generator\BitMatrixBuilder\InfoModules\Builder;
+namespace Guillaumetissier\QrCode\Tests\Spec\InfoBuilder;
 
-use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\InfoModules\Builder\FormatInfoBuilder;
+use Guillaumetissier\QrCode\Spec\InfoBuilder\FormatInfoBuilder;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Enums\Mask;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
