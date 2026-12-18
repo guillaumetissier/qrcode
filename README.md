@@ -236,6 +236,23 @@ src/
 
 `Spec/` and the shared folders depend neither on `Generator/` nor on `Decoder/`.
 
+## Backward compatibility
+
+This library follows [Semantic Versioning](https://semver.org/). The backward compatibility promise covers its
+public API:
+
+- `QrCodeGenerator` and `QrCodeDecoder`, and the `DecodedQrCode` result of the decoder
+- `Generator\Commands\Output\OutputOptions` and `Generator\BitMatrixPainter\File\FileType`
+- `Common\BitMatrix`, the input of the decoder
+- `Enums\*` and `Exception\*`
+- the `app:generate-qrcode` command and its options
+
+Everything else (`Generator\Encoder`, `Generator\BitMatrixBuilder`, `Decoder\BitMatrixReader`, `Decoder\Decoder`,
+`Spec\*`, `BitString\*`…) is internal: it may change in a minor version, whether or not it is marked `@internal`.
+When an internal class moves, its former name is kept as a deprecated alias, when possible, until the next major
+version. For instance, the classes moved to `Spec\` in 1.2.0 (`DataCodewordPositions`, `FormatInfoBuilder`,
+`VersionInfoBuilder` and their interfaces) can still be used under their former name until 2.0.0.
+
 ## Upgrading from 0.x
 
 Version 1.0.0 moves classes to the layout above. `QrCodeGenerator`, `Enums\*`, `Exception\*` and `Logger\*` keep
