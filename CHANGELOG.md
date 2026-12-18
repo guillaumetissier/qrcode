@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-18
+
+### Fixed
+- `composer.json` no longer declares `"version": "0.1.0"`: Packagist skipped every tag that did not match it, so no
+  version after 0.1.0 was published. The version now comes from the Git tag only.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added
