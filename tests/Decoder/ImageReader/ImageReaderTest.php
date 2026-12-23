@@ -199,6 +199,47 @@ class ImageReaderTest extends TestCase
         ];
     }
 
+    /**
+     * @param list<array{int, int}> $expectedSizes
+     */
+    #[DataProvider('dataReadAtScales')]
+    public function testReadAtScales(int $width, int $height, int $maxSide, array $expectedSizes): void
+    {
+        $image = imagecreatetruecolor(max(1, $width), max(1, $height));
+        $this->assertInstanceOf(GdImage::class, $image);
+        imagefill($image, 0, 0, 0x808080);
+
+        $sizes = [];
+        foreach (ImageReader::create()->readAtScales($image, $maxSide) as $luminanceImage) {
+            $sizes[] = [$luminanceImage->width(), $luminanceImage->height()];
+            $this->assertSame(128, $luminanceImage->luminance(0, 0));
+        }
+
+        $this->assertSame($expectedSizes, $sizes);
+    }
+
+    /**
+     * @return array<string, array{int, int, int, list<array{int, int}>}>
+     */
+    public static function dataReadAtScales(): array
+    {
+        return [
+            'wider than the limit' => [200, 100, 50, [[50, 25], [200, 100]]],
+            'higher than the limit' => [100, 200, 50, [[25, 50], [100, 200]]],
+            'side equal to the limit' => [50, 40, 50, [[50, 40]]],
+            'smaller than the limit' => [20, 10, 50, [[20, 10]]],
+            'very thin: the reduced side is 1 pixel at least' => [1000, 1, 10, [[10, 1], [1000, 1]]],
+        ];
+    }
+
+    public function testReadAtScalesMissingFile(): void
+    {
+        $this->expectException(DecodingException::class);
+        $this->expectExceptionMessage('does not exist');
+
+        ImageReader::create()->readAtScales(sys_get_temp_dir() . '/qrcode-missing-image.png', 100)->current();
+    }
+
     public function testReadDirectory(): void
     {
         $this->expectException(DecodingException::class);

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\QrCode\Tests\Decoder\SymbolDetector;
 
-use Guillaumetissier\QrCode\Decoder\SymbolDetector\FinderPattern;
 use Guillaumetissier\QrCode\Decoder\SymbolDetector\GridSampler;
+use Guillaumetissier\QrCode\Decoder\SymbolDetector\PerspectiveTransform;
 use Guillaumetissier\QrCode\Decoder\SymbolDetector\Point;
 use Guillaumetissier\QrCode\Tests\Support\QrImageFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -19,16 +19,12 @@ class GridSamplerTest extends TestCase
         $matrix = QrImageFactory::matrix($text);
         $size = $matrix->size();
         $image = QrImageFactory::binarize(QrImageFactory::render($matrix, $scale, $margin));
-        $near = ($margin + 3.5) * $scale;
-        $far = ($margin + $size - 3.5) * $scale;
-
-        $sampled = GridSampler::create()->sample(
-            $image,
-            new FinderPattern(new Point($near, $near), (float) $scale),
-            new FinderPattern(new Point($far, $near), (float) $scale),
-            new FinderPattern(new Point($near, $far), (float) $scale),
-            $size
+        $transform = PerspectiveTransform::fromQuadrilaterals(
+            self::square(0, 0, $size),
+            self::square($margin * $scale, $margin * $scale, $size * $scale)
         );
+
+        $sampled = GridSampler::create()->sample($image, $transform, $size);
 
         $this->assertSame($size, $sampled->size());
         $this->assertSame($matrix->toArray(), $sampled->toArray());
@@ -47,20 +43,43 @@ class GridSamplerTest extends TestCase
         ];
     }
 
+    public function testSampleInPerspective(): void
+    {
+        $matrix = QrImageFactory::matrix('HELLO');
+        $size = $matrix->size();
+        $corners = QrImageFactory::corners($matrix, 300, 300, 6.0, 0.7, 15.0);
+        $image = QrImageFactory::binarize(QrImageFactory::photo($matrix, $corners, 300, 300));
+        // the corners are those of the quiet zone, 4 modules around the symbol
+        $transform = PerspectiveTransform::fromQuadrilaterals(self::square(-4, -4, $size + 8), $corners);
+
+        $sampled = GridSampler::create()->sample($image, $transform, $size);
+
+        $this->assertSame($matrix->toArray(), $sampled->toArray());
+    }
+
     public function testSampleOutsideTheImageIsLight(): void
     {
         $matrix = QrImageFactory::matrix('HELLO');
         $image = QrImageFactory::binarize(QrImageFactory::render($matrix, 2, 0));
 
-        // finder patterns far away from the image: nothing is dark
-        $sampled = GridSampler::create()->sample(
-            $image,
-            new FinderPattern(new Point(1000, 1000), 2.0),
-            new FinderPattern(new Point(1100, 1000), 2.0),
-            new FinderPattern(new Point(1000, 1100), 2.0),
-            21
-        );
+        // a symbol far away from the image: nothing is dark
+        $transform = PerspectiveTransform::fromQuadrilaterals(self::square(0, 0, 21), self::square(1000, 1000, 42));
+
+        $sampled = GridSampler::create()->sample($image, $transform, 21);
 
         $this->assertSame(array_fill(0, 21, array_fill(0, 21, 0)), $sampled->toArray());
+    }
+
+    /**
+     * @return array{Point, Point, Point, Point}
+     */
+    private static function square(float $x, float $y, float $side): array
+    {
+        return [
+            new Point($x, $y),
+            new Point($x + $side, $y),
+            new Point($x + $side, $y + $side),
+            new Point($x, $y + $side),
+        ];
     }
 }

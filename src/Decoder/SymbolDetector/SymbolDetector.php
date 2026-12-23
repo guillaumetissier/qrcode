@@ -43,8 +43,8 @@ final class SymbolDetector
     private const MAX_ALIGNMENT_SEARCH = 10;
     /** Largest distance, in modules, between an alignment pattern and where the fitted transform puts it */
     private const MAX_RESIDUAL = 1.5;
-    /** Alignment patterns not found, before the first one is, after which the others are not searched */
-    private const MAX_FIRST_MISSES = 3;
+    /** Alignment patterns missed, beyond those found, after which the others are not searched */
+    private const MAX_EXTRA_MISSES = 3;
     /** Size of the symbols of version 6: from version 7, the version information gives the size */
     private const MIN_VERSION_INFO_SIZE = 41;
     /** Number of sizes tried for each triple of finder patterns */
@@ -316,9 +316,10 @@ final class SymbolDetector
             foreach ($alignmentCenters as $center) {
                 $found = $this->findAlignment($image, $current, $center, $modules, $moduleSize)[0] ?? null;
                 if ($found === null) {
-                    // the first patterns, near the finder patterns, are the easiest to find: if they are not, the
-                    // finder patterns are not those of a symbol
-                    if (++$misses >= self::MAX_FIRST_MISSES && count($modules) === 3) {
+                    // the first patterns, near the finder patterns, are the easiest to find: when more are missed than
+                    // found, the finder patterns are not those of a symbol, or the patterns found are not alignment
+                    // patterns
+                    if (++$misses >= self::MAX_EXTRA_MISSES + count($modules) - 3) {
                         break;
                     }
                     continue;

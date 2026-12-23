@@ -166,7 +166,7 @@ final class PerspectiveTransform
         $side1 = $p1->minus($p2);
         $side2 = $p3->minus($p2);
         $denominator = $side1->crossProduct($side2);
-        if (abs($denominator) < 1e-9) {
+        if (abs($denominator) < self::MIN_PIVOT) {
             throw DecodingException::symbolNotFound();
         }
         $g = $sum->crossProduct($side2) / $denominator;

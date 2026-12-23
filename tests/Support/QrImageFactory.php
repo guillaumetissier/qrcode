@@ -132,6 +132,39 @@ final class QrImageFactory
         return $image;
     }
 
+    /**
+     * Corners, for photo(), of a symbol centred in an image: its top edge is shrunk (perspective), then it is rotated.
+     *
+     * @param float $pixelsPerModule module size at the bottom edge of the symbol, before rotation
+     * @param float $top length of the top edge, as a fraction of the bottom edge
+     * @param float $angle clockwise rotation, in degrees
+     * @return array{Point, Point, Point, Point} top left, top right, bottom right, bottom left
+     */
+    public static function corners(
+        BitMatrix $matrix,
+        int $width,
+        int $height,
+        float $pixelsPerModule,
+        float $top = 1.0,
+        float $angle = 0.0,
+        int $margin = 4
+    ): array {
+        $half = ($matrix->size() + 2 * $margin) * $pixelsPerModule / 2;
+        $cos = cos(deg2rad($angle));
+        $sin = sin(deg2rad($angle));
+        $place = fn(float $x, float $y): Point => new Point(
+            $width / 2 + $x * $cos - $y * $sin,
+            $height / 2 + $x * $sin + $y * $cos
+        );
+
+        return [
+            $place(-$half * $top, -$half),
+            $place($half * $top, -$half),
+            $place($half, $half),
+            $place(-$half, $half),
+        ];
+    }
+
     public static function binarize(GdImage $image): BinaryImage
     {
         return Binarizer::create()->binarize(ImageReader::create()->read($image));

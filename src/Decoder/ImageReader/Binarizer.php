@@ -92,7 +92,9 @@ final class Binarizer
             $blockThresholds = $thresholds[intdiv($y, self::BLOCK_SIZE)];
             foreach ($blockThresholds as $blockCol => $threshold) {
                 $classes[$threshold] ??= self::classes($threshold);
-                $block = substr($bytes, $y * $width + $blockCol * self::BLOCK_SIZE, self::BLOCK_SIZE);
+                $x = $blockCol * self::BLOCK_SIZE;
+                // the last block of a row is narrower when the width is not a multiple of the block size
+                $block = substr($bytes, $y * $width + $x, min(self::BLOCK_SIZE, $width - $x));
                 $pixels .= strtr($block, $levels, $classes[$threshold]);
             }
         }
