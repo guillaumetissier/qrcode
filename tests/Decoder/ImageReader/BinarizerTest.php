@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guillaumetissier\QrCode\Tests\Decoder\ImageReader;
 
 use Guillaumetissier\QrCode\Decoder\ImageReader\Binarizer;
+use Guillaumetissier\QrCode\Decoder\ImageReader\BinaryImage;
 use Guillaumetissier\QrCode\Decoder\ImageReader\LuminanceImage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -80,5 +81,103 @@ class BinarizerTest extends TestCase
             'grays around the threshold' => [4, 1, [40, 100, 160, 250], '1100'],
             'a uniform light pixel' => [1, 1, [255], '0'],
         ];
+    }
+
+    #[DataProvider('dataBinarizeLocallyUniform')]
+    public function testBinarizeLocallyUniform(int $width, int $height, int $luminance): void
+    {
+        $image = new LuminanceImage($width, $height, str_repeat(chr($luminance), $width * $height));
+
+        $binary = Binarizer::create()->binarizeLocally($image);
+
+        $this->assertSame($width, $binary->width());
+        $this->assertSame($height, $binary->height());
+        for ($y = 0; $y < $height; $y++) {
+            for ($x = 0; $x < $width; $x++) {
+                $this->assertFalse($binary->isDark($x, $y), "pixel ($x, $y)");
+            }
+        }
+    }
+
+    /**
+     * @return array<string, array{int, int, int}>
+     */
+    public static function dataBinarizeLocallyUniform(): array
+    {
+        return [
+            'white' => [32, 32, 255],
+            'dim paper' => [32, 32, 60],
+            'size that is not a multiple of the blocks' => [21, 13, 200],
+            'smaller than a block' => [3, 2, 128],
+        ];
+    }
+
+    #[DataProvider('dataBinarizeLocallyUnevenLighting')]
+    public function testBinarizeLocallyUnevenLighting(int $width, int $height): void
+    {
+        // a checkerboard of modules of 6 pixels, lit from 100 % at the left to 25 % at the right: the paper there
+        // (60) is darker than the ink at the left (80).
+        $bytes = '';
+        $expected = '';
+        for ($y = 0; $y < $height; $y++) {
+            for ($x = 0; $x < $width; $x++) {
+                $dark = (intdiv($x, 6) + intdiv($y, 6)) % 2 === 0;
+                $lighting = 1.0 - 0.75 * $x / ($width - 1);
+                $bytes .= chr((int) round(($dark ? 80 : 240) * $lighting));
+                $expected .= $dark ? '1' : '0';
+            }
+        }
+        $image = new LuminanceImage($width, $height, $bytes);
+        $binarizer = Binarizer::create();
+
+        $local = $binarizer->binarizeLocally($image);
+        $global = $binarizer->binarize($image);
+
+        $this->assertSame($expected, self::pixels($local));
+        $this->assertNotSame($expected, self::pixels($global));
+    }
+
+    /**
+     * @return array<string, array{int, int}>
+     */
+    public static function dataBinarizeLocallyUnevenLighting(): array
+    {
+        return [
+            'size that is a multiple of the blocks' => [160, 64],
+            'last blocks of rows and columns narrower' => [157, 61],
+        ];
+    }
+
+    #[DataProvider('dataBinarizeLocallyEmpty')]
+    public function testBinarizeLocallyEmpty(int $width, int $height): void
+    {
+        $binary = Binarizer::create()->binarizeLocally(new LuminanceImage($width, $height, ''));
+
+        $this->assertSame($width, $binary->width());
+        $this->assertSame($height, $binary->height());
+    }
+
+    /**
+     * @return array<string, array{int, int}>
+     */
+    public static function dataBinarizeLocallyEmpty(): array
+    {
+        return [
+            'no pixel' => [0, 0],
+            'no width' => [0, 5],
+            'no height' => [5, 0],
+        ];
+    }
+
+    private static function pixels(BinaryImage $image): string
+    {
+        $pixels = '';
+        for ($y = 0; $y < $image->height(); $y++) {
+            for ($x = 0; $x < $image->width(); $x++) {
+                $pixels .= $image->isDark($x, $y) ? '1' : '0';
+            }
+        }
+
+        return $pixels;
     }
 }

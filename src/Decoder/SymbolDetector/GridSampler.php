@@ -9,17 +9,13 @@ use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Decoder\ImageReader\BinaryImage;
 
 /**
- * Reads the module grid of a symbol from an image. The centers of the finder patterns are the centers of the modules
- * (3, 3), (size - 4, 3) and (3, size - 4): they give the affine transform from module to pixel coordinates, which
- * covers scale, rotation and slight shear, not perspective.
+ * Reads the module grid of a symbol from an image: each module is read at its center, mapped from module to pixel
+ * coordinates by a perspective transform.
  *
  * @internal
  */
 final class GridSampler
 {
-    /** Module coordinate of the center of a finder pattern, from the nearest edges of the symbol */
-    private const FINDER_CENTER = 3.5;
-
     public static function create(): self
     {
         return new self();
@@ -33,25 +29,16 @@ final class GridSampler
     {
     }
 
-    public function sample(
-        BinaryImage $image,
-        FinderPattern $topLeft,
-        FinderPattern $topRight,
-        FinderPattern $bottomLeft,
-        int $size
-    ): BitMatrix {
-        $distance = $size - 2 * self::FINDER_CENTER;
-        // displacements of one module along a row and along a column of the symbol
-        $alongRow = $topRight->center()->minus($topLeft->center())->times(1 / $distance);
-        $alongColumn = $bottomLeft->center()->minus($topLeft->center())->times(1 / $distance);
-
+    /**
+     * @param PerspectiveTransform $moduleToPixel maps module coordinates, (0, 0) at the top left corner of the symbol
+     *     and (size, size) at its bottom right corner, to pixel coordinates
+     */
+    public function sample(BinaryImage $image, PerspectiveTransform $moduleToPixel, int $size): BitMatrix
+    {
         $matrix = BitMatrix::zeros($size);
         for ($row = 0; $row < $size; $row++) {
             for ($col = 0; $col < $size; $col++) {
-                // center of the module, from the center of the top left finder pattern
-                $center = $topLeft->center()
-                    ->plus($alongRow->times($col + 0.5 - self::FINDER_CENTER))
-                    ->plus($alongColumn->times($row + 0.5 - self::FINDER_CENTER));
+                $center = $moduleToPixel->transform(new Point($col + 0.5, $row + 0.5));
                 if ($image->isDark($center->pixelX(), $center->pixelY())) {
                     $matrix->setValue(Position::fromTopLeft($col, $row), 1);
                 }

@@ -7,14 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-23
+
+### Added
+- Decoding QR codes from photos, through the same `QrCodeDecoder::withImage()` and `app:decode-qrcode` (public API
+  unchanged):
+  - perspective: the module grid is sampled through a homography fitted, by least squares, on the finder patterns
+    and the alignment patterns (`Decoder\SymbolDetector\PerspectiveTransform`, `AlignmentPatternFinder`); from
+    version 7 the alignment patterns are found one after the other from the top left corner, each where the
+    transform fitted on the previous ones puts it, and outliers are left out;
+  - uneven lighting: when the global threshold fails, local thresholds computed on 8 x 8 pixel blocks
+    (`Binarizer::binarizeLocally()`);
+  - candidates: the decoder tries several module grids until one is a valid symbol (best triples of finder patterns,
+    sizes read from the version information from version 7, from the timing patterns, or estimated, with and
+    without the alignment patterns), at most 30 per black and white image;
+  - large images: above 1600 pixels, the image is first decoded reduced to 1600 pixels, then at its full size.
+- Measured on synthetic photos (versions 2, 4, 7 and 11, level M, 3 pixels per module or more at the near edge),
+  these decode: the far edge 40 % shorter than the near one, also with a 30° rotation; lighting falling to 30 %
+  across the image; a shadow halving the light; Gaussian blur (three passes of a 3 x 3 kernel); noise of ±30 grey levels; JPEG quality 40;
+  and a combination of perspective, rotation, lighting, blur, noise and JPEG. A 12 megapixel photo decodes in about
+  0.6 s (5 s when the symbol is too small for the reduced image, up to about 8 s without a symbol).
+- Known limits: at 2.5 pixels per module, strong blur, the combination above and the strongest perspective fail;
+  shadows darker than half the light with a sharp edge across the symbol fail; curved surfaces, several symbols in
+  one image, mirrored symbols and Micro QR are not supported.
+
+### Changed
+- Internal: `FinderPatternFinder::find()` returns up to three ranked triples instead of one; patterns with a center
+  run less than twice the others (alignment patterns) are rejected; `GridSampler::sample()` takes a
+  `PerspectiveTransform`; `SymbolDetector::candidates()` yields the module grids to try.
+- `app:generate-qrcode` and `app:decode-qrcode` are named with the `#[AsCommand]` attribute instead of the
+  `$defaultName` property, deprecated since Symfony 6.1. They now show a description in `console.php list`.
+
 ### Fixed
 - Development: the `post-install-cmd` script, which installs the `pre-commit` Git hook, sat outside `scripts` in
   `composer.json` and never ran. It is now a Composer script calling `scripts/install-git-hooks.php`, which keeps an
   existing hook and works without a Unix shell.
-
-### Changed
-- `app:generate-qrcode` and `app:decode-qrcode` are named with the `#[AsCommand]` attribute instead of the
-  `$defaultName` property, deprecated since Symfony 6.1. They now show a description in `console.php list`.
 
 ## [1.3.1] - 2026-12-23
 

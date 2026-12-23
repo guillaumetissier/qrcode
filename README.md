@@ -1,6 +1,6 @@
 # QR Code Generator and Decoder
 
-A pure PHP library for generating and decoding QR codes. It generates them in multiple output formats (PNG, JPG, GIF, PDF) and console rendering, and decodes clean images (PNG, JPEG, GIF, WebP, BMP) or matrices of modules. Built from scratch following the QR code specification.
+A pure PHP library for generating and decoding QR codes. It generates them in multiple output formats (PNG, JPG, GIF, PDF) and console rendering, and decodes them from images (PNG, JPEG, GIF, WebP, BMP), photos included, or from matrices of modules. Built from scratch following the QR code specification.
 _**Note**: "QR Code" is registered trademark of **[DENSO WAVE INCORPORATED](https://www.qrcode.com/en/)**._
 
 ## Requirements
@@ -103,11 +103,33 @@ $decoded->mask();                  // Mask::MASK2
 $decoded->numCorrectedCodewords(); // codewords fixed by the error correction
 ```
 
-Images in PNG, JPEG, GIF, WebP or BMP are supported when they are clean: generated or flat scanned QR codes, anywhere
-in a larger image, in any colours with enough contrast, light on dark (inverted) included, with any module size, even
-after resizing, from 2 pixels per module. They may be rotated by any angle in the image plane; a rotated QR code is
-read reliably from 3 pixels per module with its quiet zone, from 4 pixels without. Transparent backgrounds are
-composed on white. Photos with perspective, blur, uneven lighting or noise are not supported yet.
+Images in PNG, JPEG, GIF, WebP or BMP are supported, photos included: generated, flat scanned or photographed QR codes,
+anywhere in a larger image, in any colours with enough contrast, light on dark (inverted) included, with any module
+size. Clean images are read from 2 pixels per module, even after resizing; a rotated QR code is read reliably from
+3 pixels per module with its quiet zone, from 4 pixels without. Transparent backgrounds are composed on white.
+
+Photos are corrected for perspective (fitted on the finder and alignment patterns), uneven lighting (local thresholds),
+blur, noise and JPEG compression. Measured on synthetic photos of versions 2, 4, 7 and 11 at error correction level `M`,
+these decode with at least 3 pixels per module:
+
+| Degradation | Decodes |
+|-------------|---------|
+| Perspective: far edge seen 40 % shorter than the near edge (alone or with a 30° rotation) | yes |
+| Rotation by any angle in the image plane | yes |
+| Lighting falling to 30 % of its brightness across the image | yes |
+| Shadow over part of the symbol, halving the light | yes |
+| Gaussian blur (three passes of a 3 × 3 kernel), noise of ±30 grey levels, JPEG quality 40 | yes |
+| Combined: perspective 20 %, rotation 25°, lighting 50 %, blur, noise, JPEG 60 | yes |
+
+Less reliable or not supported:
+
+- at 2.5 pixels per module: strong blur, the combined case above, and the strongest perspective for some versions;
+- shadows darker than about half the light, with a sharp edge across the symbol;
+- curved surfaces, several symbols in one image, mirrored symbols and Micro QR are not supported.
+
+Images larger than 1600 pixels are first decoded reduced to 1600 pixels, then at full size if that fails. On PHP 8.2,
+one core: a 12-megapixel photo decodes in about 0.6 s when the symbol is found in the reduced image, in about 5 s for
+a small symbol that needs the full size, and in up to about 8 s when it holds no symbol.
 
 A `BitMatrix` (dark module = 1, with or without its quiet zone) can be given instead of an image:
 
@@ -253,12 +275,15 @@ Image (file path or GdImage)
 │  ImageReader                    │
 │  - Image read with GD           │
 │  - Grayscale conversion         │
+│  - Reduced to 1600 px if larger,│
+│    then full size if it fails   │
 └────────────────┬────────────────┘
                  │ LuminanceImage
                  ▼
 ┌─────────────────────────────────┐
 │  Binarizer                      │
 │  - Global Otsu threshold        │
+│  - Local thresholds (8×8 blocks)│
 └────────────────┬────────────────┘
                  │ BinaryImage
                  ▼
@@ -266,8 +291,11 @@ Image (file path or GdImage)
 │  SymbolDetector                 │
 │  - Finder patterns (1:1:3:1:1)  │
 │  - Orientation and symbol size  │
-│  - Grid sampling (affine)       │
-│  - Retry with inverted colours  │
+│  - Alignment patterns           │
+│  - Perspective transform        │
+│  - Grid sampling                │
+│  - Retry: other candidates      │
+│  - Then with inverted colours   │
 └────────────────┬────────────────┘
                  │ BitMatrix
                  ▼
@@ -287,8 +315,9 @@ src/
   QrCodeGenerator.php   entry point of the generator
   QrCodeDecoder.php     entry point of the decoder
   Generator/            Encoder, BitMatrixBuilder, BitMatrixPainter, Commands (CLI and OutputOptions)
-  Decoder/              ImageReader (GD, grayscale), Binarizer (Otsu), SymbolDetector (finder patterns,
-                        orientation, grid sampling), BitMatrixReader (version, format information, unmasking,
+  Decoder/              ImageReader (GD, grayscale, reduced then full size), Binarizer (Otsu, local thresholds),
+                        SymbolDetector (finder and alignment patterns, orientation, size, PerspectiveTransform,
+                        grid sampling), BitMatrixReader (version, format information, unmasking,
                         codewords), Decoder (deinterleaving, Reed-Solomon correction, segments decoding),
                         Commands (CLI)
   Spec/                 what ISO/IEC 18004 defines, shared by generation and decoding:

@@ -6,6 +6,7 @@ namespace Guillaumetissier\QrCode\Tests\Decoder\SymbolDetector;
 
 use Guillaumetissier\QrCode\Decoder\ImageReader\BinaryImage;
 use Guillaumetissier\QrCode\Decoder\SymbolDetector\SymbolDetector;
+use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Exception\DecodingException;
 use Guillaumetissier\QrCode\Tests\Support\QrImageFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -48,6 +49,45 @@ class SymbolDetectorTest extends TestCase
             'rotated by 180 degrees' => [$url, 4, 4, false, 180],
             'rotated by 270 degrees' => [$url, 4, 4, false, 270],
             'inverted and rotated by 90 degrees' => [$url, 4, 4, true, 90],
+        ];
+    }
+
+    public function testCandidatesOfAPhotoInPerspective(): void
+    {
+        $matrix = QrImageFactory::matrix('HELLO WORLD 1234567890', ErrorCorrectionLevel::MEDIUM);
+        $corners = QrImageFactory::corners($matrix, 320, 320, 6.0, 0.7, 10.0);
+        $image = QrImageFactory::binarize(QrImageFactory::photo($matrix, $corners, 320, 320));
+
+        $candidates = [];
+        foreach (SymbolDetector::create()->candidates($image) as $candidate) {
+            $candidates[] = $candidate->toArray();
+        }
+
+        $this->assertContains($matrix->toArray(), $candidates);
+    }
+
+    #[DataProvider('dataCandidatesLightOnDark')]
+    public function testCandidatesLightOnDark(bool $lightOnDark, bool $found): void
+    {
+        $matrix = QrImageFactory::matrix('HELLO');
+        $image = QrImageFactory::binarize(QrImageFactory::render($matrix, 4, 4, 0xFFFFFF, 0x000000));
+
+        $candidates = SymbolDetector::create()->candidates($image, $lightOnDark);
+
+        $this->assertSame($found, $candidates->valid());
+        if ($found) {
+            $this->assertSame($matrix->toArray(), $candidates->current()->toArray());
+        }
+    }
+
+    /**
+     * @return array<string, array{bool, bool}>
+     */
+    public static function dataCandidatesLightOnDark(): array
+    {
+        return [
+            'colors swapped if nothing is found' => [true, true],
+            'colors never swapped' => [false, false],
         ];
     }
 

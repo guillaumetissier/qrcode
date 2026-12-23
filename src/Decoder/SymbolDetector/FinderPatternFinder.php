@@ -21,11 +21,18 @@ final class FinderPatternFinder
 {
     /** Tolerance on the size of each run, as a fraction of the module size */
     private const MAX_VARIANCE = 0.7;
+    /** Smallest ratio of the center run to the mean of the four others (3 in theory) */
+    private const MIN_CENTER_RATIO = 2.0;
+    /** Largest ratio of the length of a pattern across its column to its length across its row, and conversely */
+    private const MAX_ASPECT_RATIO = 2.0;
     private const MAX_CANDIDATES = 12;
-    private const MAX_SHAPE_ERROR = 0.25;
+    /** Tolerance on the shape of the triangle of the three patterns: perspective turns its right angle into any angle */
+    private const MAX_SHAPE_ERROR = 0.7;
     private const MAX_MODULE_SIZE_ERROR = 0.5;
     /** Smallest distance between two finder pattern centers, in modules (version 1) */
     private const MIN_DISTANCE = 14;
+    /** Number of triples of patterns returned, best first */
+    private const MAX_TRIPLES = 3;
 
     public static function create(?IOLoggerInterface $logger = null): self
     {
@@ -41,10 +48,11 @@ final class FinderPatternFinder
     }
 
     /**
-     * @return array{FinderPattern, FinderPattern, FinderPattern}|null the top left, top right and bottom left
-     *     finder patterns, as the symbol is read (not as the image is oriented), null if they are not found
+     * @return list<array{FinderPattern, FinderPattern, FinderPattern}> the top left, top right and bottom left finder
+     *     patterns, as the symbol is read (not as the image is oriented): the triples that best form the corners of a
+     *     symbol, best first, empty if there is none
      */
-    public function find(BinaryImage $image): ?array
+    public function find(BinaryImage $image): array
     {
         $candidates = [];
         for ($y = 0; $y < $image->height(); $y++) {
@@ -55,11 +63,18 @@ final class FinderPatternFinder
                 }
             }
         }
-        $this->logger?->output(count($candidates) . ' finder pattern candidates', ['class' => self::class]);
+        $this->logger?->output(
+            count($candidates) . ' finder pattern candidates: ' . implode(
+                ', ',
+                array_map(fn(FinderPattern $c): string => $c->center() . ' x' . $c->count(), $candidates)
+            ),
+            ['class' => self::class]
+        );
 
-        $patterns = $this->selectPatterns($candidates);
-
-        return $patterns === null ? null : $this->order(...$patterns);
+        return array_map(
+            fn(array $patterns): array => $this->order(...$patterns),
+            $this->selectPatterns($candidates)
+        );
     }
 
     /**
@@ -130,16 +145,18 @@ final class FinderPatternFinder
         if (!$image->isDark($x, $y)) {
             return null;
         }
-        $maxRun = $expectedTotal;
-        $before = $this->runLengths($image, $x, $y, $direction->opposite(), $maxRun);
-        $after = $this->runLengths($image, $x, $y, $direction, $maxRun);
+        // in perspective, the modules are foreshortened along the direction of the tilt: the pattern can be up to
+        // MAX_ASPECT_RATIO times as long in one direction as in the other
+        $maxTotal = self::MAX_ASPECT_RATIO * $expectedTotal;
+        $before = $this->runLengths($image, $x, $y, $direction->opposite(), (int) ceil($maxTotal));
+        $after = $this->runLengths($image, $x, $y, $direction, (int) ceil($maxTotal));
         if ($before === null || $after === null) {
             return null;
         }
 
         $counts = [$before[2], $before[1], $before[0] + $after[0] - 1, $after[1], $after[2]];
         $total = (int) array_sum($counts);
-        if (!$this->hasFinderRatio($counts) || 5 * abs($total - $expectedTotal) >= 2 * $expectedTotal) {
+        if (!$this->hasFinderRatio($counts) || $total > $maxTotal || $total * self::MAX_ASPECT_RATIO < $expectedTotal) {
             return null;
         }
 
@@ -196,11 +213,16 @@ final class FinderPatternFinder
         $moduleSize = $total / 7;
         $maxVariance = $moduleSize * self::MAX_VARIANCE;
 
+        // the center run is 3 times as long as the others: an alignment pattern (1:1:1:1:1) is within the tolerance on
+        // each run, not within this one
+        $others = ($counts[0] + $counts[1] + $counts[3] + $counts[4]) / 4;
+
         return abs($moduleSize - $counts[0]) < $maxVariance
             && abs($moduleSize - $counts[1]) < $maxVariance
             && abs(3 * $moduleSize - $counts[2]) < 3 * $maxVariance
             && abs($moduleSize - $counts[3]) < $maxVariance
-            && abs($moduleSize - $counts[4]) < $maxVariance;
+            && abs($moduleSize - $counts[4]) < $maxVariance
+            && $counts[2] >= self::MIN_CENTER_RATIO * $others;
     }
 
     /**
@@ -223,9 +245,9 @@ final class FinderPatternFinder
 
     /**
      * @param list<FinderPattern> $candidates
-     * @return array{FinderPattern, FinderPattern, FinderPattern}|null
+     * @return list<array{FinderPattern, FinderPattern, FinderPattern}> best first
      */
-    private function selectPatterns(array $candidates): ?array
+    private function selectPatterns(array $candidates): array
     {
         $confirmed = array_values(array_filter($candidates, fn(FinderPattern $c): bool => $c->count() >= 2));
         if (count($confirmed) >= 3) {
@@ -234,25 +256,29 @@ final class FinderPatternFinder
         usort($candidates, fn(FinderPattern $a, FinderPattern $b): int => $b->count() <=> $a->count());
         $candidates = array_slice($candidates, 0, self::MAX_CANDIDATES);
 
-        $best = null;
-        $bestScore = INF;
+        $triples = [];
         $numCandidates = count($candidates);
         for ($i = 0; $i < $numCandidates; $i++) {
             for ($j = $i + 1; $j < $numCandidates; $j++) {
                 for ($k = $j + 1; $k < $numCandidates; $k++) {
                     $score = $this->score($candidates[$i], $candidates[$j], $candidates[$k]);
-                    if ($score !== null && $score < $bestScore) {
-                        $bestScore = $score;
-                        $best = [$candidates[$i], $candidates[$j], $candidates[$k]];
+                    if ($score !== null) {
+                        $triples[] = [$score, [$candidates[$i], $candidates[$j], $candidates[$k]]];
                     }
                 }
             }
         }
 
-        return $best;
+        usort($triples, fn(array $a, array $b): int => $a[0] <=> $b[0]);
+
+        return array_map(fn(array $triple): array => $triple[1], array_slice($triples, 0, self::MAX_TRIPLES));
     }
 
     /**
+     * The sides of the triangle are measured in modules, each with the module sizes of its two ends: in perspective,
+     * the modules of the nearest pattern look larger, and its sides with the two others still measure the same number
+     * of modules.
+     *
      * @return float|null how far the three patterns are from the corners of a symbol (0: exactly), null if too far
      */
     private function score(FinderPattern $a, FinderPattern $b, FinderPattern $c): ?float
@@ -264,11 +290,11 @@ final class FinderPatternFinder
             abs($c->moduleSize() - $moduleSize)
         ) / $moduleSize;
 
-        $sides = [$a->distance($b), $b->distance($c), $a->distance($c)];
+        $sides = [self::moduleDistance($a, $b), self::moduleDistance($b, $c), self::moduleDistance($a, $c)];
         sort($sides);
         [$short, $middle, $long] = $sides;
         // the module size is measured along the image axes: up to √2 times too large when the symbol is rotated
-        if ($short < self::MIN_DISTANCE * $moduleSize * 0.8 / M_SQRT2) {
+        if ($short < self::MIN_DISTANCE * 0.8 / M_SQRT2) {
             return null;
         }
         $shapeError = abs($short - $middle) / $middle + abs($long - hypot($short, $middle)) / $long;
@@ -289,9 +315,9 @@ final class FinderPatternFinder
      */
     private function order(FinderPattern $a, FinderPattern $b, FinderPattern $c): array
     {
-        $ab = $a->distance($b);
-        $bc = $b->distance($c);
-        $ac = $a->distance($c);
+        $ab = self::moduleDistance($a, $b);
+        $bc = self::moduleDistance($b, $c);
+        $ac = self::moduleDistance($a, $c);
         [$topLeft, $p, $q] = match (true) {
             $bc >= $ab && $bc >= $ac => [$a, $b, $c],
             $ac >= $ab && $ac >= $bc => [$b, $a, $c],
@@ -302,5 +328,13 @@ final class FinderPatternFinder
         $toQ = $q->center()->minus($topLeft->center());
 
         return $toP->crossProduct($toQ) > 0 ? [$topLeft, $p, $q] : [$topLeft, $q, $p];
+    }
+
+    /**
+     * @return float the distance between the centers of the patterns, in modules of their mean size
+     */
+    private static function moduleDistance(FinderPattern $a, FinderPattern $b): float
+    {
+        return $a->distance($b) * 2 / ($a->moduleSize() + $b->moduleSize());
     }
 }

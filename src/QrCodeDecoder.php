@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Guillaumetissier\QrCode;
 
 use GdImage;
+use Generator;
 use Guillaumetissier\QrCode\Common\BitMatrix;
 use Guillaumetissier\QrCode\Decoder\BitMatrixReader\BitMatrixReader;
 use Guillaumetissier\QrCode\Decoder\BitMatrixReaderInterface;
 use Guillaumetissier\QrCode\Decoder\Decoder\Decoder;
 use Guillaumetissier\QrCode\Decoder\DecodedQrCode;
 use Guillaumetissier\QrCode\Decoder\DecoderInterface;
+use Guillaumetissier\QrCode\Decoder\ImageReader\BinaryImage;
 use Guillaumetissier\QrCode\Decoder\ImageReader\Binarizer;
 use Guillaumetissier\QrCode\Decoder\ImageReader\ImageReader;
 use Guillaumetissier\QrCode\Decoder\SymbolDetector\SymbolDetector;
@@ -25,6 +27,11 @@ use Psr\Log\LoggerInterface;
  */
 final class QrCodeDecoder
 {
+    /** Module grids found in a black and white image that are decoded at most, until one of them is a valid symbol */
+    private const MAX_ATTEMPTS = 30;
+    /** Larger images are first read reduced to this size, in pixels */
+    private const MAX_SIDE = 1600;
+
     private ?BitMatrix $bitMatrix = null;
 
     private string|GdImage|null $image = null;
@@ -85,11 +92,21 @@ final class QrCodeDecoder
      */
     public function decode(): DecodedQrCode
     {
-        $bitMatrix = $this->bitMatrix ?? ($this->image !== null ? $this->readImage($this->image) : null);
-        if ($bitMatrix === null) {
+        if ($this->bitMatrix !== null) {
+            return $this->decodeBitMatrix($this->bitMatrix);
+        }
+        if ($this->image === null) {
             throw MissingInfoException::missingInfo('image or bitMatrix', self::class);
         }
 
+        return $this->decodeImage($this->image);
+    }
+
+    /**
+     * @throws DecodingException
+     */
+    private function decodeBitMatrix(BitMatrix $bitMatrix): DecodedQrCode
+    {
         $this->logger?->notice('###### Reading QR code matrix ######', ['class' => self::class]);
         $symbolCodewords = $this->bitMatrixReader->read($bitMatrix);
 
@@ -102,15 +119,53 @@ final class QrCodeDecoder
     }
 
     /**
-     * @throws DecodingException
+     * Decodes the module grids found in the image, most likely first, until one of them is a valid symbol.
+     *
+     * @throws DecodingException the error of the most likely grid, if none is valid
      */
-    private function readImage(string|GdImage $image): BitMatrix
+    private function decodeImage(string|GdImage $image): DecodedQrCode
+    {
+        $firstError = null;
+        foreach ($this->binaryImages($image) as [$binaryImage, $lightOnDark]) {
+            $this->logger?->notice('###### Detecting QR code ######', ['class' => self::class]);
+            $attempt = 0;
+            foreach ($this->symbolDetector->candidates($binaryImage, $lightOnDark) as $bitMatrix) {
+                try {
+                    return $this->decodeBitMatrix($bitMatrix);
+                } catch (DecodingException $exception) {
+                    $attempt++;
+                    $this->logger?->info(
+                        "Attempt $attempt failed: {$exception->getMessage()}",
+                        ['class' => self::class]
+                    );
+                    $firstError ??= $exception;
+                    if ($attempt >= self::MAX_ATTEMPTS) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        throw $firstError ?? DecodingException::symbolNotFound();
+    }
+
+    /**
+     * A large image is first read reduced, then at its full size. The global threshold comes first: it is faster, and
+     * exact on clean images. The local thresholds follow, for photos.
+     *
+     * @return Generator<array{BinaryImage, bool}> the black and white images, and whether to try them with their colors
+     *     swapped (light symbols on a dark background are rare: not in the full size of a reduced image)
+     * @throws DecodingException if the image cannot be read
+     */
+    private function binaryImages(string|GdImage $image): Generator
     {
         $this->logger?->notice('###### Reading image ######', ['class' => self::class]);
-        $binaryImage = $this->binarizer->binarize($this->imageReader->read($image));
-
-        $this->logger?->notice('###### Detecting QR code ######', ['class' => self::class]);
-
-        return $this->symbolDetector->detect($binaryImage);
+        foreach ($this->imageReader->readAtScales($image, self::MAX_SIDE) as $scale => $luminanceImage) {
+            // a large image read at its full size, after it was read reduced, is a photo with a small symbol
+            if ($scale === 0) {
+                yield [$this->binarizer->binarize($luminanceImage), true];
+            }
+            yield [$this->binarizer->binarizeLocally($luminanceImage), $scale === 0];
+        }
     }
 }

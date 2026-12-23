@@ -55,7 +55,7 @@ final class VersionInfoReader implements VersionInfoReaderInterface
         }
         $this->logger?->input('Version information copies = ' . implode(', ', $copies), ['class' => self::class]);
 
-        $version = InfoBits::closest($copies, $this->candidates(), self::MAX_ERRORS);
+        $version = $this->closest($copies);
         if ($version === null) {
             $this->logger?->warning(
                 "Unreadable version information: version {$versionFromSize->value} deduced from the size",
@@ -70,6 +70,16 @@ final class VersionInfoReader implements VersionInfoReaderInterface
         }
 
         return $version;
+    }
+
+    /**
+     * @param list<string> $copies the bits of the copies of the version information, in the order of their positions
+     * @return Version|null the version whose information is closest to one of the copies, null if none is within 3
+     *     errors
+     */
+    public function closest(array $copies): ?Version
+    {
+        return InfoBits::closest($copies, $this->candidates(), self::MAX_ERRORS);
     }
 
     /**

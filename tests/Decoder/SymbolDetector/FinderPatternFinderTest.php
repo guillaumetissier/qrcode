@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guillaumetissier\QrCode\Tests\Decoder\SymbolDetector;
 
 use Guillaumetissier\QrCode\Decoder\ImageReader\BinaryImage;
+use Guillaumetissier\QrCode\Decoder\SymbolDetector\FinderPattern;
 use Guillaumetissier\QrCode\Decoder\SymbolDetector\FinderPatternFinder;
 use Guillaumetissier\QrCode\Tests\Support\QrImageFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -27,7 +28,7 @@ class FinderPatternFinderTest extends TestCase
 
         $patterns = FinderPatternFinder::create()->find(QrImageFactory::binarize($image));
 
-        $this->assertNotNull($patterns);
+        $this->assertNotEmpty($patterns);
         $near = ($margin + 3.5) * $scale;
         $far = ($margin + $size - 3.5) * $scale;
         $expected = array_map(
@@ -39,7 +40,7 @@ class FinderPatternFinderTest extends TestCase
             },
             [[$near, $near], [$far, $near], [$near, $far]]
         );
-        foreach ($patterns as $index => $pattern) {
+        foreach ($patterns[0] as $index => $pattern) {
             $center = $pattern->center();
             $this->assertEqualsWithDelta($expected[$index][0], $center->x(), $scale, "x of pattern $index");
             $this->assertEqualsWithDelta($expected[$index][1], $center->y(), $scale, "y of pattern $index");
@@ -67,7 +68,7 @@ class FinderPatternFinderTest extends TestCase
     #[DataProvider('dataFindNothing')]
     public function testFindNothing(BinaryImage $image): void
     {
-        $this->assertNull(FinderPatternFinder::create()->find($image));
+        $this->assertSame([], FinderPatternFinder::create()->find($image));
     }
 
     /**
@@ -95,8 +96,74 @@ class FinderPatternFinderTest extends TestCase
             }
         }
 
-        $this->assertNull(
+        $this->assertSame(
+            [],
             FinderPatternFinder::create()->find(new BinaryImage($image->width(), $image->height(), $pixels))
         );
+    }
+
+    #[DataProvider('dataFindIgnoresAlignmentPatterns')]
+    public function testFindIgnoresAlignmentPatterns(int $moduleSize): void
+    {
+        // three alignment patterns (5 x 5 modules, ratio 1:1:1:1:1), placed like the corners of a symbol
+        $image = self::draw([[20, 20], [50, 20], [20, 50]], 5, 1, $moduleSize);
+
+        $this->assertSame([], FinderPatternFinder::create()->find($image));
+    }
+
+    /**
+     * @return array<string, array{int}>
+     */
+    public static function dataFindIgnoresAlignmentPatterns(): array
+    {
+        return [
+            'modules of 3 pixels' => [3],
+            'modules of 6 pixels' => [6],
+        ];
+    }
+
+    public function testFindRanksTheTriples(): void
+    {
+        // the three corners of a square of 30 modules, and a fourth finder pattern off its last corner
+        $image = self::draw([[10, 10], [40, 10], [10, 40], [46, 43]], 7, 3, 3);
+
+        $triples = FinderPatternFinder::create()->find($image);
+
+        $this->assertGreaterThan(1, count($triples));
+        $this->assertLessThanOrEqual(3, count($triples));
+        $centers = array_map(
+            fn(FinderPattern $pattern): array => [$pattern->center()->x(), $pattern->center()->y()],
+            $triples[0]
+        );
+        // top left, top right, bottom left: centers of the 7 x 7 module patterns, in pixels
+        $this->assertEqualsWithDelta([[40.5, 40.5], [130.5, 40.5], [40.5, 130.5]], $centers, 1.0);
+    }
+
+    /**
+     * Draws square patterns (a dark ring, a light ring and a dark center) on a light image of 60 x 60 modules.
+     *
+     * @param list<array{int, int}> $origins module of the top left corner of each pattern
+     * @param int $side side of the patterns, in modules
+     * @param int $center side of their dark center, in modules
+     */
+    private static function draw(array $origins, int $side, int $center, int $moduleSize): BinaryImage
+    {
+        $width = 60 * $moduleSize;
+        $pixels = str_repeat('0', $width * $width);
+        foreach ($origins as [$col, $row]) {
+            for ($y = 0; $y < $side * $moduleSize; $y++) {
+                for ($x = 0; $x < $side * $moduleSize; $x++) {
+                    $dx = intdiv($x, $moduleSize);
+                    $dy = intdiv($y, $moduleSize);
+                    // distance to the border of the pattern, in modules
+                    $depth = min($dx, $dy, $side - 1 - $dx, $side - 1 - $dy);
+                    if ($depth === 0 || $depth >= ($side - $center) / 2) {
+                        $pixels[($row * $moduleSize + $y) * $width + $col * $moduleSize + $x] = '1';
+                    }
+                }
+            }
+        }
+
+        return new BinaryImage($width, $width, $pixels);
     }
 }
