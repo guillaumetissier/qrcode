@@ -72,7 +72,16 @@ final class Image implements CanvasInterface
             throw ColorException::colorNotFound($colorName);
         }
 
-        return imagefilledrectangle($this->image, $x1, $y1, $x2, $y2, $this->palette[$colorName]);
+        // imagefilledrectangle() includes its second corner: stop one pixel before it
+        $left = min($x1, $x2);
+        $top = min($y1, $y2);
+        $right = max($x1, $x2) - 1;
+        $bottom = max($y1, $y2) - 1;
+        if ($right < $left || $bottom < $top) {
+            return true;
+        }
+
+        return imagefilledrectangle($this->image, $left, $top, $right, $bottom, $this->palette[$colorName]);
     }
 
     /**

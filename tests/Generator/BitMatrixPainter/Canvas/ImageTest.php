@@ -6,6 +6,7 @@ use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Canvas\Image;
 use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptionsInterface;
 use Guillaumetissier\QrCode\Exception\ColorException;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\File\FileType;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ImageTest extends TestCase
@@ -230,5 +231,47 @@ class ImageTest extends TestCase
         // (though this isn't guaranteed for simple images)
         $this->assertFileExists($filename1);
         $this->assertFileExists($filename2);
+    }
+
+    #[DataProvider('dataPaintRectangleExcludesSecondCorner')]
+    public function testPaintRectangleExcludesSecondCorner(int $x1, int $y1, int $x2, int $y2, int $darkPixels): void
+    {
+        $image = Image::create(10, 10);
+        $image->paintRectangle(Image::WHITE, 0, 0, 10, 10);
+        $image->paintRectangle(Image::BLACK, $x1, $y1, $x2, $y2);
+        $filename = $this->tempDir . '/rectangle.png';
+        $options = $this->createMock(OutputOptionsInterface::class);
+        $options->method('fileType')->willReturn(FileType::PNG);
+        $options->method('filename')->willReturn($filename);
+        $options->method('quality')->willReturn(80);
+        $image->withOutputOptions($options)->output();
+
+        $png = imagecreatefrompng($filename);
+        $this->assertNotFalse($png);
+        $dark = 0;
+        for ($y = 0; $y < 10; $y++) {
+            for ($x = 0; $x < 10; $x++) {
+                $isDark = imagecolorat($png, $x, $y) === 0;
+                $inside = $x >= min($x1, $x2) && $x < max($x1, $x2) && $y >= min($y1, $y2) && $y < max($y1, $y2);
+                $this->assertSame($inside, $isDark, "pixel ($x, $y)");
+                $dark += (int) $isDark;
+            }
+        }
+        $this->assertSame($darkPixels, $dark);
+    }
+
+    /**
+     * @return array<string, array{int, int, int, int, int}>
+     */
+    public static function dataPaintRectangleExcludesSecondCorner(): array
+    {
+        return [
+            'one pixel' => [2, 3, 3, 4, 1],
+            '3 by 2 pixels' => [2, 3, 5, 5, 6],
+            'corners swapped' => [5, 5, 2, 3, 6],
+            'whole image' => [0, 0, 10, 10, 100],
+            'empty width' => [4, 4, 4, 8, 0],
+            'empty height' => [4, 4, 8, 4, 0],
+        ];
     }
 }
