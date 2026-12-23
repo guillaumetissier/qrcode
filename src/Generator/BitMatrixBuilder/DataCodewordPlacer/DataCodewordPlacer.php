@@ -8,7 +8,7 @@ use Guillaumetissier\BitString\BitStringInterface;
 use Guillaumetissier\QrCode\Common\BitMatrix;
 use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\DataCodewordPlacerInterface;
 use Guillaumetissier\QrCode\Spec\NonDataPositionsInterface;
-use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
+use Guillaumetissier\QrCode\Exception\DataTooVoluminousException;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Spec\DataCodewordPositions\DataCodewordPositions;
 use Guillaumetissier\QrCode\Spec\DataCodewordPositions\DataCodewordPositionsInterface;
@@ -40,7 +40,7 @@ final class DataCodewordPlacer implements DataCodewordPlacerInterface
 
     /**
      * @throws MissingInfoException
-     * @throws DataTooVoluminous if the matrix has fewer data modules than data bits
+     * @throws DataTooVoluminousException if the matrix has fewer data modules than data bits
      */
     public function place(BitMatrix $matrix, NonDataPositionsInterface $functionPatternPositions): void
     {
@@ -60,7 +60,7 @@ final class DataCodewordPlacer implements DataCodewordPlacerInterface
         }
 
         if ($index < $dataLength) {
-            throw new DataTooVoluminous();
+            throw new DataTooVoluminousException();
         }
     }
 }

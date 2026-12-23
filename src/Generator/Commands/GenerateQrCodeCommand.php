@@ -7,8 +7,8 @@ namespace Guillaumetissier\QrCode\Generator\Commands;
 use Guillaumetissier\PathUtilities\Path;
 use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptions;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
-use Guillaumetissier\QrCode\Exception\MissingOption;
-use Guillaumetissier\QrCode\Exception\InvalidInput;
+use Guillaumetissier\QrCode\Exception\MissingOptionException;
+use Guillaumetissier\QrCode\Exception\InvalidInputException;
 use Guillaumetissier\QrCode\Logger\ConsoleLogger;
 use Guillaumetissier\QrCode\Logger\LevelFilteredLogger;
 use Guillaumetissier\QrCode\QrCodeGenerator;
@@ -72,12 +72,12 @@ final class GenerateQrCodeCommand extends Command
     /**
      * @param InputInterface $input
      * @return string
-     * @throws MissingOption
+     * @throws MissingOptionException
      */
     private function extractText(InputInterface $input): string
     {
         if (!is_string($text = $input->getOption('txt'))) {
-            throw new MissingOption('txt');
+            throw new MissingOptionException('txt');
         }
 
         return $text;
@@ -86,7 +86,7 @@ final class GenerateQrCodeCommand extends Command
     /**
      * @param InputInterface $input
      * @return string|null null to print the QR code in the console
-     * @throws InvalidInput
+     * @throws InvalidInputException
      */
     private function extractOutput(InputInterface $input): ?string
     {
@@ -98,7 +98,7 @@ final class GenerateQrCodeCommand extends Command
         $dir = $path->parent();
 
         if (!$dir->exists() || !$dir->permissions()->isWritable()) {
-             throw InvalidInput::invalidPath($dir);
+             throw InvalidInputException::invalidPath($dir);
         }
 
         return "$path";
@@ -107,17 +107,17 @@ final class GenerateQrCodeCommand extends Command
     /**
      * @param InputInterface $input
      * @return string
-     * @throws MissingOption
-     * @throws InvalidInput
+     * @throws MissingOptionException
+     * @throws InvalidInputException
      */
     private function extractLogLevel(InputInterface $input): string
     {
         if (!is_string($logLevel = $input->getOption('log'))) {
-            throw new MissingOption('log');
+            throw new MissingOptionException('log');
         }
 
         if (!in_array($logLevel, LevelFilteredLogger::LOG_LEVELS)) {
-            throw InvalidInput::notInSet('log', $logLevel, LevelFilteredLogger::LOG_LEVELS);
+            throw InvalidInputException::notInSet('log', $logLevel, LevelFilteredLogger::LOG_LEVELS);
         }
 
         return $logLevel;
@@ -126,20 +126,20 @@ final class GenerateQrCodeCommand extends Command
     /**
      * @param InputInterface $input
      * @return int
-     * @throws InvalidInput
+     * @throws InvalidInputException
      */
     private function extractScale(InputInterface $input): int
     {
         $scale = $input->getOption('scale');
 
         if (!is_numeric($scale)) {
-            throw InvalidInput::notNumeric('scale');
+            throw InvalidInputException::notNumeric('scale');
         }
 
         $scale = (int) $scale;
 
         if ($scale < 1 || $scale > 20) {
-            throw InvalidInput::outOfRange('scale', $scale, 1, 20);
+            throw InvalidInputException::outOfRange('scale', $scale, 1, 20);
         }
 
         return $scale;
@@ -148,20 +148,20 @@ final class GenerateQrCodeCommand extends Command
     /**
      * @param InputInterface $input
      * @return int
-     * @throws InvalidInput
+     * @throws InvalidInputException
      */
     private function extractQuality(InputInterface $input): int
     {
         $quality = $input->getOption('quality');
 
         if (!is_numeric($quality)) {
-            throw InvalidInput::notNumeric('quality');
+            throw InvalidInputException::notNumeric('quality');
         }
 
         $quality = (int) $quality;
 
         if ($quality < 1 || $quality > 100) {
-            throw InvalidInput::outOfRange('quality', $quality, 1, 100);
+            throw InvalidInputException::outOfRange('quality', $quality, 1, 100);
         }
 
         return $quality;
@@ -170,17 +170,17 @@ final class GenerateQrCodeCommand extends Command
     /**
      * @param InputInterface $input
      * @return string
-     * @throws MissingOption
-     * @throws InvalidInput
+     * @throws MissingOptionException
+     * @throws InvalidInputException
      */
     private function extractEcl(InputInterface $input): string
     {
         if (!is_string($ecl = $input->getOption('ecl'))) {
-            throw new MissingOption('ecl');
+            throw new MissingOptionException('ecl');
         }
 
         if (!in_array($ecl, ErrorCorrectionLevel::all())) {
-            throw InvalidInput::notInSet('ecl', $ecl, ErrorCorrectionLevel::all());
+            throw InvalidInputException::notInSet('ecl', $ecl, ErrorCorrectionLevel::all());
         }
 
         return $ecl;

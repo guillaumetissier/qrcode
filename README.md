@@ -371,6 +371,9 @@ deprecated:
 
 - `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Build a real one with
   `BitMatrix::fromArray()`, `zeros()` or `empty()`.
+- Three exceptions are renamed, like the others, with the `Exception` suffix: `Exception\DataTooVoluminous`,
+  `Exception\InvalidInput` and `Exception\MissingOption` become `DataTooVoluminousException`,
+  `InvalidInputException` and `MissingOptionException`.
 - New: `Exception\QrCodeExceptionInterface`, implemented by every exception of the library, to catch them all.
 
 ## Upgrading from 0.x

@@ -8,7 +8,7 @@ use Guillaumetissier\QrCode\Common\BitMatrix;
 use Guillaumetissier\QrCode\Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPlacer;
 use Guillaumetissier\QrCode\Spec\NonDataPositions;
 use Guillaumetissier\QrCode\Common\Position;
-use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
+use Guillaumetissier\QrCode\Exception\DataTooVoluminousException;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -207,7 +207,7 @@ final class DataCodewordPlacerTest extends TestCase
     public function testPlaceThrowsWhenDataDoesNotFit(): void
     {
         // 420 data modules for 421 data bits
-        $this->expectException(DataTooVoluminous::class);
+        $this->expectException(DataTooVoluminousException::class);
         DataCodewordPlacer::create()
             ->withData($this->mockBitString(str_repeat('1', 421)))
             ->place(BitMatrix::empty(21), NonDataPositions::empty());

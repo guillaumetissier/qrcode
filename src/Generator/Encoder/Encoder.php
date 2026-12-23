@@ -25,7 +25,7 @@ use Guillaumetissier\QrCode\Generator\EncoderInterface;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Enums\Mode;
 use Guillaumetissier\QrCode\Enums\Version;
-use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
+use Guillaumetissier\QrCode\Exception\DataTooVoluminousException;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 
@@ -132,7 +132,7 @@ final class Encoder implements EncoderInterface
      * next version as long as the ECI header, the mode indicator, the character count indicator and the data
      * do not fit in the data codewords.
      *
-     * @throws DataTooVoluminous
+     * @throws DataTooVoluminousException
      * @throws MissingInfoException
      */
     private function versionFittingEciHeader(
@@ -156,7 +156,7 @@ final class Encoder implements EncoderInterface
 
             $nextVersion = Version::tryFrom($version->value + 1);
             if ($nextVersion === null) {
-                throw new DataTooVoluminous();
+                throw new DataTooVoluminousException();
             }
 
             $this->logger?->info("ECI header does not fit in version {$version->value}", ['class' => self::class]);

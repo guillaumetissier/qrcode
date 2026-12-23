@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\QrCode\Exception;
 
-final class MissingOption extends \Exception implements QrCodeExceptionInterface
+final class MissingOptionException extends \Exception implements QrCodeExceptionInterface
 {
     public function __construct(string $option)
     {

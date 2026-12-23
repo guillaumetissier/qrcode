@@ -20,6 +20,8 @@ README.
   `Spec\DataCodewordPositions\*` and `Spec\InfoBuilder\*`.
 
 ### Changed
+- Exceptions `DataTooVoluminous`, `InvalidInput` and `MissingOption` are renamed `DataTooVoluminousException`,
+  `InvalidInputException` and `MissingOptionException`, like the other exceptions of the library.
 - `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Internal classes `BitStringFormatter`,
   `BottomLeftVersionInfoPositions` and `HorizontalFormatInfoPositions` are `final` too, and `BaseCodewordBlocks`, which
   is only extended, is `abstract`. A test checks that every class of `src/` is `final` or `abstract`.
