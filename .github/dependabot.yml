@@ -1,0 +1,12 @@
+# Opens pull requests to update the Composer dependencies and the pinned GitHub Actions
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
