@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Development: the `post-install-cmd` script, which installs the `pre-commit` Git hook, sat outside `scripts` in
+  `composer.json` and never ran. It is now a Composer script calling `scripts/install-git-hooks.php`, which keeps an
+  existing hook and works without a Unix shell.
+
 ## [1.3.1] - 2026-12-23
 
 ### Fixed
