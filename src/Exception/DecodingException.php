@@ -6,6 +6,8 @@ namespace Guillaumetissier\QrCode\Exception;
 
 final class DecodingException extends \Exception
 {
+    private const MAX_PATH_LENGTH = 100;
+
     public static function invalidSize(int $size): self
     {
         return new self(
@@ -60,8 +62,44 @@ final class DecodingException extends \Exception
         return new self("The ECI $eci is not supported: only ISO/IEC 8859-1 (1, 3), US-ASCII (27) and UTF-8 (26) are.");
     }
 
+    public static function imageNotFound(string $path): self
+    {
+        return new self(sprintf('The image file "%s" does not exist.', self::shorten($path)));
+    }
+
+    public static function unreadableImage(string $path): self
+    {
+        return new self(
+            sprintf(
+                'The image file "%s" cannot be read: it is not a PNG, JPEG, GIF, WebP or BMP file.',
+                self::shorten($path)
+            )
+        );
+    }
+
+    public static function symbolNotFound(): self
+    {
+        return new self('No QR code was found in the image: the three finder patterns were not detected.');
+    }
+
     private function __construct(string $message)
     {
         parent::__construct($message, ExceptionCode::DECODING_FAILED->value);
+    }
+
+    /**
+     * @return string the path for the message: printable, valid UTF-8 and cut to 100 characters
+     */
+    private static function shorten(string $path): string
+    {
+        $path = (string) preg_replace('/[\x00-\x1F\x7F]/', '?', $path);
+        if (preg_match('//u', $path) !== 1) {
+            $path = (string) preg_replace('/[\x80-\xFF]/', '?', $path);
+        }
+
+        // cut on a character boundary
+        $pattern = '/^.{' . self::MAX_PATH_LENGTH . '}(?=.)/us';
+
+        return preg_match($pattern, $path, $matches) === 1 ? $matches[0] . '...' : $path;
     }
 }

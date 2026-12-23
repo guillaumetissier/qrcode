@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23
+
+### Added
+- Decoding a QR code from an image: `QrCodeDecoder::withImage()` takes the path of a PNG, JPEG, GIF, WebP or BMP file,
+  or a `GdImage`. The image is converted to grayscale (`Decoder\ImageReader\ImageReader`, transparent pixels on
+  white), then to black and white with Otsu's global threshold (`Binarizer`). `Decoder\SymbolDetector` finds the
+  three finder patterns (ratio 1:1:3:1:1, checked across rows and columns), deduces the orientation and reads the
+  size of the symbol from its timing patterns, then samples each module through the affine transform given by the
+  finder pattern centers; the `BitMatrix` obtained is decoded as before. Clean images are supported: the symbol
+  anywhere in the image, any colors with enough contrast, light on dark symbols, from 2 pixels per module, and any
+  rotation in the image plane (reliable from 3 pixels per module with the quiet zone, 4 without). Photos
+  (perspective, blur, uneven lighting) are not supported yet. Luminances are stored one byte per pixel, so that
+  large scans fit in PHP's default memory limit.
+- `app:decode-qrcode` command: `--in` image file, `--log` log level; prints the decoded text.
+- `DecodingException::imageNotFound()`, `unreadableImage()` and `symbolNotFound()`.
+
+### Changed
+- The `composer.json` description mentions the decoder.
+
 ## [1.2.1] - 2026-12-18
 
 ### Fixed
