@@ -36,6 +36,7 @@ README.
   correction levels, through the API and through the console commands, decodes them and checks that the same text
   comes back. It runs in CI with the other tests.
 - Dependabot does not propose the major versions of `symfony/console` and `phpunit/phpunit`, which require PHP 8.4.
+- Development: PHP_CodeSniffer 4 (`squizlabs/php_codesniffer` `^4.0`) instead of 3.
 
 ## [1.4.1] - 2026-12-23
 
