@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Guillaumetissier\QrCode\Generator\Encoder\DataAnalyser\Version\Selector;
 
 use Guillaumetissier\QrCode\Enums\Version;
-use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
+use Guillaumetissier\QrCode\Exception\DataTooVoluminousException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 
-abstract class BaseVersionSelector implements VersionSelectorInterface
+abstract class AbstractVersionSelector implements VersionSelectorInterface
 {
     /**
      * @var array<int, int> $capacityTable
@@ -35,6 +35,6 @@ abstract class BaseVersionSelector implements VersionSelectorInterface
             }
         }
 
-        throw new DataTooVoluminous();
+        throw new DataTooVoluminousException();
     }
 }

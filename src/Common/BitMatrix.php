@@ -7,7 +7,7 @@ namespace Guillaumetissier\QrCode\Common;
 use Generator;
 use Guillaumetissier\QrCode\Common\Position;
 
-class BitMatrix
+final class BitMatrix
 {
     /**
      * @var list<list<int|null>> $matrix

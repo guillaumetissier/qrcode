@@ -23,7 +23,7 @@ class ErrorCorrectionLevelIndicatorTest extends TestCase
         $this->assertEquals(
             $expected,
             ErrorCorrectionLevelIndicator::create()
-                ->withErrorCorrectionLevel($ecl)
+                ->setErrorCorrectionLevel($ecl)
                 ->bitString()
                 ->toString()
         );

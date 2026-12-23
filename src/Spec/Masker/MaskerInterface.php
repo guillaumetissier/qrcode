@@ -9,7 +9,7 @@ use Guillaumetissier\QrCode\Spec\NonDataPositionsInterface;
 
 interface MaskerInterface
 {
-    public function withFunctionPatternPositions(NonDataPositionsInterface $functionPatternPositions): static;
+    public function setFunctionPatternPositions(NonDataPositionsInterface $functionPatternPositions): static;
 
     public function mask(BitMatrix $originalMatrix): BitMatrix;
 }

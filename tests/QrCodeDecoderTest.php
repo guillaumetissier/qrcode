@@ -28,7 +28,7 @@ class QrCodeDecoderTest extends TestCase
     public function testDecode(string $text, ErrorCorrectionLevel $errorCorrectionLevel, int $expectedVersion): void
     {
         $decoded = QrCodeDecoder::create()
-            ->withBitMatrix(self::generate($text, $errorCorrectionLevel))
+            ->setBitMatrix(self::generate($text, $errorCorrectionLevel))
             ->decode();
 
         $this->assertSame($text, $decoded->text());
@@ -67,7 +67,7 @@ class QrCodeDecoderTest extends TestCase
         $matrix = self::generate($text, ErrorCorrectionLevel::HIGH);
         self::flipDataModules($matrix, $numFlippedModules, $seed);
 
-        $decoded = QrCodeDecoder::create()->withBitMatrix($matrix)->decode();
+        $decoded = QrCodeDecoder::create()->setBitMatrix($matrix)->decode();
 
         $this->assertSame($text, $decoded->text());
         $this->assertGreaterThan(0, $decoded->numCorrectedCodewords());
@@ -98,7 +98,7 @@ class QrCodeDecoderTest extends TestCase
         self::flipInfoBits($matrix, InformationModule::HORIZONTAL_FORMAT_INFO, Version::V01, $flippedHorizontalBits);
         self::flipInfoBits($matrix, InformationModule::VERTICAL_FORMAT_INFO, Version::V01, $flippedVerticalBits);
 
-        $decoded = QrCodeDecoder::create()->withBitMatrix($matrix)->decode();
+        $decoded = QrCodeDecoder::create()->setBitMatrix($matrix)->decode();
 
         $this->assertSame('HELLO WORLD', $decoded->text());
         $this->assertSame(ErrorCorrectionLevel::QUARTILE, $decoded->errorCorrectionLevel());
@@ -132,7 +132,7 @@ class QrCodeDecoderTest extends TestCase
         self::flipInfoBits($matrix, InformationModule::TOP_RIGHT_VERSION_INFO, Version::V11, $flippedTopRightBits);
         self::flipInfoBits($matrix, InformationModule::BOTTOM_LEFT_VERSION_INFO, Version::V11, $flippedBottomLeftBits);
 
-        $decoded = QrCodeDecoder::create()->withBitMatrix($matrix)->decode();
+        $decoded = QrCodeDecoder::create()->setBitMatrix($matrix)->decode();
 
         $this->assertSame($text, $decoded->text());
         $this->assertSame(Version::V11, $decoded->version());
@@ -154,7 +154,7 @@ class QrCodeDecoderTest extends TestCase
     public function testDecodeFailure(BitMatrix $matrix): void
     {
         $this->expectException(DecodingException::class);
-        QrCodeDecoder::create()->withBitMatrix($matrix)->decode();
+        QrCodeDecoder::create()->setBitMatrix($matrix)->decode();
     }
 
     /**
@@ -185,13 +185,13 @@ class QrCodeDecoderTest extends TestCase
 
     private static function generate(string $text, ErrorCorrectionLevel $errorCorrectionLevel): BitMatrix
     {
-        $encoder = Encoder::create()->withErrorCorrectionLevel($errorCorrectionLevel)->withData($text);
+        $encoder = Encoder::create()->setErrorCorrectionLevel($errorCorrectionLevel)->setData($text);
         $data = $encoder->encode();
 
         return BitMatrixBuilder::create()
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
-            ->withVersion($encoder->version())
-            ->withData($data)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
+            ->setVersion($encoder->version())
+            ->setData($data)
             ->build();
     }
 

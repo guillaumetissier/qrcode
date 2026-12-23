@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\QrCode\Exception;
 
-final class InvalidOutputOptionsException extends \Exception
+final class InvalidOutputOptionsException extends \Exception implements QrCodeExceptionInterface
 {
     /**
      * @param string[] $variables

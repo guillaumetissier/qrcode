@@ -16,7 +16,7 @@ class BaseEncoderTestCase extends TestCase
     {
         $this->assertEquals(
             str_replace([' ', '\t', PHP_EOL], '', $expectedEncodedData),
-            $this->encoder->withData($data)->encode()->toString()
+            $this->encoder->setData($data)->encode()->toString()
         );
     }
 

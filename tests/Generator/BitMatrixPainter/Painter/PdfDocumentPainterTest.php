@@ -14,12 +14,12 @@ use PHPUnit\Framework\TestCase;
 
 class PdfDocumentPainterTest extends TestCase
 {
-    public function testWithScaleThrowsExceptionForZero(): void
+    public function testSetScaleThrowsExceptionForZero(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Scale must be a positive integer');
 
-        (new PdfDocumentPainter())->withScale(0);
+        (new PdfDocumentPainter())->setScale(0);
     }
 
     public function testPaintThrowsExceptionWhenCanvasNotSet(): void
@@ -34,7 +34,7 @@ class PdfDocumentPainterTest extends TestCase
         $this->expectException(NoDataException::class);
 
         (new PdfDocumentPainter())
-            ->withCanvas($this->createMock(CanvasInterface::class))
+            ->setCanvas($this->createMock(CanvasInterface::class))
             ->paint(BitMatrix::zeros(0));
     }
 
@@ -60,8 +60,8 @@ class PdfDocumentPainterTest extends TestCase
         );
 
         (new PdfDocumentPainter())
-            ->withCanvas($canvas)
-            ->withScale($scale)
+            ->setCanvas($canvas)
+            ->setScale($scale)
             ->paint(BitMatrix::fromArray($matrix, $margin));
 
         $this->assertSame($expectedRectangles, $rectangles);
@@ -98,7 +98,7 @@ class PdfDocumentPainterTest extends TestCase
         $matrix->setValue(Position::fromTopLeft(0, 0), 1);
         $pdf = PdfDocument::createA4();
 
-        (new PdfDocumentPainter())->withCanvas($pdf)->withScale($scale)->paint($matrix);
+        (new PdfDocumentPainter())->setCanvas($pdf)->setScale($scale)->paint($matrix);
 
         $expectedStream = "0 0 0 rg\n$expectedRectangle re f";
         $this->assertStringContainsString(

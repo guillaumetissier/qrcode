@@ -39,7 +39,7 @@ final class Deinterleaver implements DeinterleaverInterface
         $numEcCodewords = [];
         $blocks = $this->codewordBlocksFactory
             ->getCodewordBlocks($version)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
             ->getBlocks();
         foreach ($blocks as [$numBlocks, $block]) {
             for ($i = 0; $i < $numBlocks; $i++) {

@@ -8,7 +8,7 @@ use Guillaumetissier\QrCode\Enums\Mode;
 
 interface ModeDetectorInterface
 {
-    public function withData(string $data): self;
+    public function setData(string $data): self;
 
     public function detect(): Mode;
 }

@@ -26,9 +26,9 @@ class CharCountIndicatorTest extends TestCase
         $this->assertEquals(
             $expected,
             CharCountIndicator::create()
-                ->withVersion($version)
-                ->withMode($mode)
-                ->withData($data)
+                ->setVersion($version)
+                ->setMode($mode)
+                ->setData($data)
                 ->bitString()
                 ->toString()
         );
@@ -73,9 +73,9 @@ class CharCountIndicatorTest extends TestCase
         $this->assertEquals(
             $expected,
             CharCountIndicator::create()
-                ->withVersion($version)
-                ->withMode($mode)
-                ->withData($data)
+                ->setVersion($version)
+                ->setMode($mode)
+                ->setData($data)
                 ->bitString()
                 ->bitCount()
         );

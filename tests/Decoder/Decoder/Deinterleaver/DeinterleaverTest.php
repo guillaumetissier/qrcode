@@ -25,7 +25,7 @@ class DeinterleaverTest extends TestCase
     {
         $blocks = CodewordBlocksFactory::create()
             ->getCodewordBlocks($version)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
             ->getBlocks();
 
         $value = 0;

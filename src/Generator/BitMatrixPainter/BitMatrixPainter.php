@@ -63,12 +63,12 @@ final class BitMatrixPainter implements BitMatrixPainterInterface
 
         $this->painterFactory
             ->createPainter($fileType)
-            ->withCanvas($canvas)
-            ->withScale($outputOptions->scale())
+            ->setCanvas($canvas)
+            ->setScale($outputOptions->scale())
             ->paint($matrix);
 
         $canvas
-            ->withOutputOptions($outputOptions)
+            ->setOutputOptions($outputOptions)
             ->output();
     }
 }

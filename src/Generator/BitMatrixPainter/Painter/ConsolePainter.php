@@ -25,12 +25,12 @@ final class ConsolePainter implements PainterInterface
     private const LOWER_DARK = '▄';
     private const BOTH_LIGHT = ' ';
 
-    public function withCanvas(CanvasInterface $canvas): self
+    public function setCanvas(CanvasInterface $canvas): self
     {
         return $this;
     }
 
-    public function withScale(int $scale): self
+    public function setScale(int $scale): self
     {
         return $this;
     }

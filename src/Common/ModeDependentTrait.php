@@ -11,7 +11,7 @@ trait ModeDependentTrait
 {
     private ?Mode $mode = null;
 
-    public function withMode(Mode $mode): self
+    public function setMode(Mode $mode): self
     {
         $this->mode = $mode;
 

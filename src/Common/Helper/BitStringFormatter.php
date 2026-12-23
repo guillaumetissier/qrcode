@@ -4,7 +4,7 @@ namespace Guillaumetissier\QrCode\Common\Helper;
 
 use Guillaumetissier\BitString\BitStringInterface;
 
-class BitStringFormatter
+final class BitStringFormatter
 {
     public static function normalize(string $string): string
     {

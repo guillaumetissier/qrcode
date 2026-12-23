@@ -9,9 +9,9 @@ use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Canvas\CanvasInterface;
 
 interface PainterInterface
 {
-    public function withCanvas(CanvasInterface $canvas): self;
+    public function setCanvas(CanvasInterface $canvas): self;
 
-    public function withScale(int $scale): self;
+    public function setScale(int $scale): self;
 
     public function paint(BitMatrix $matrix): void;
 }

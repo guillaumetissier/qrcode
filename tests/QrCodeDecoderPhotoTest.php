@@ -46,7 +46,7 @@ class QrCodeDecoderPhotoTest extends TestCase
             jpegQuality: $jpegQuality
         );
 
-        $decoded = QrCodeDecoder::create()->withImage($image)->decode();
+        $decoded = QrCodeDecoder::create()->setImage($image)->decode();
 
         $this->assertSame($text, $decoded->text());
         $this->assertSame($version, $decoded->version()->value);
@@ -87,7 +87,7 @@ class QrCodeDecoderPhotoTest extends TestCase
         imagefill($image, 0, 0, 0x8C8C8C);
         imagecopy($image, $photo, 1500, 900, 0, 0, 300, 300);
 
-        $decoded = QrCodeDecoder::create()->withImage($image)->decode();
+        $decoded = QrCodeDecoder::create()->setImage($image)->decode();
 
         $this->assertSame(self::SHORT, $decoded->text());
     }

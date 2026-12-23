@@ -18,7 +18,7 @@ final class PositionDetectionPatternsPlacerTest extends TestCase
         $matrix = BitMatrix::ones($version->size());
         $functionPatternPositions = NonDataPositions::empty();
         $patternsPlacer = new PositionDetectionPatternsPlacer($this->createPatternPositionsMock());
-        $patternsPlacer->withVersion($version)->place($matrix, $functionPatternPositions);
+        $patternsPlacer->setVersion($version)->place($matrix, $functionPatternPositions);
 
         $this->assertEquals(
             '███████ █████████ ███████' . PHP_EOL .
@@ -93,7 +93,7 @@ final class PositionDetectionPatternsPlacerTest extends TestCase
     private function createPatternPositionsMock(): PatternPositionsInterface
     {
         $mock = $this->createMock(PatternPositionsInterface::class);
-        $mock->method('withVersion')->willReturnSelf();
+        $mock->method('setVersion')->willReturnSelf();
         $mock->method('positions')->willReturn(
             (function () {
                 yield Position::fromTopLeft(3, 3);

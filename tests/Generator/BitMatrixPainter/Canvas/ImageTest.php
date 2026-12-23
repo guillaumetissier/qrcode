@@ -98,7 +98,7 @@ class ImageTest extends TestCase
         $options->method('fileType')->willReturn(FileType::GIF);
         $options->method('filename')->willReturn($filename);
 
-        $result = $image->withOutputOptions($options)->output();
+        $result = $image->setOutputOptions($options)->output();
 
         $this->assertTrue($result);
         $this->assertFileExists($filename);
@@ -119,7 +119,7 @@ class ImageTest extends TestCase
         $options->method('filename')->willReturn($filename);
         $options->method('quality')->willReturn(80);
 
-        $result = $image->withOutputOptions($options)->output();
+        $result = $image->setOutputOptions($options)->output();
 
         $this->assertTrue($result);
         $this->assertFileExists($filename);
@@ -140,7 +140,7 @@ class ImageTest extends TestCase
         $options->method('filename')->willReturn($filename);
         $options->method('quality')->willReturn(90);
 
-        $result = $image->withOutputOptions($options)->output();
+        $result = $image->setOutputOptions($options)->output();
 
         $this->assertTrue($result);
         $this->assertFileExists($filename);
@@ -161,7 +161,7 @@ class ImageTest extends TestCase
         $options->method('quality')->willReturn(80);
 
         ob_start();
-        $result = $image->withOutputOptions($options)->output();
+        $result = $image->setOutputOptions($options)->output();
         $output = ob_get_clean();
 
         $this->assertTrue($result);
@@ -182,7 +182,7 @@ class ImageTest extends TestCase
         $options->method('quality')->willReturn(80);
 
         ob_start();
-        $image->withOutputOptions($options)->output();
+        $image->setOutputOptions($options)->output();
         ob_end_clean();
 
         $headers = xdebug_get_headers();
@@ -215,7 +215,7 @@ class ImageTest extends TestCase
         $options1->method('filename')->willReturn($filename1);
         $options1->method('quality')->willReturn(100);
 
-        $image->withOutputOptions($options1)->output();
+        $image->setOutputOptions($options1)->output();
 
         // Low quality (high compression)
         $image2 = Image::create(50, 50);
@@ -225,7 +225,7 @@ class ImageTest extends TestCase
         $options2->method('filename')->willReturn($filename2);
         $options2->method('quality')->willReturn(0);
 
-        $image2->withOutputOptions($options2)->output();
+        $image2->setOutputOptions($options2)->output();
 
         // High quality should generally produce larger files
         // (though this isn't guaranteed for simple images)
@@ -244,7 +244,7 @@ class ImageTest extends TestCase
         $options->method('fileType')->willReturn(FileType::PNG);
         $options->method('filename')->willReturn($filename);
         $options->method('quality')->willReturn(80);
-        $image->withOutputOptions($options)->output();
+        $image->setOutputOptions($options)->output();
 
         $png = imagecreatefrompng($filename);
         $this->assertNotFalse($png);

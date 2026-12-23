@@ -47,7 +47,7 @@ final class QrCodeGenerator
         private readonly BitMatrixPainterInterface $matrixPainter,
         private readonly ?IOLoggerInterface $logger = null,
     ) {
-        $this->withErrorCorrectionLevel(ErrorCorrectionLevel::LOW);
+        $this->setErrorCorrectionLevel(ErrorCorrectionLevel::LOW);
     }
 
     private function __clone()
@@ -66,8 +66,8 @@ final class QrCodeGenerator
         $this->logger?->notice('###### Encode data ######', ['class' => self::class]);
 
         $encoder = $this->encoder
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
-            ->withData($data);
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
+            ->setData($data);
 
         $encodedData = $encoder->encode();
         $version = $encoder->version();
@@ -75,15 +75,15 @@ final class QrCodeGenerator
         $this->logger?->notice('###### Building QR code matrix ######', ['class' => self::class]);
 
         $matrix = $this->matrixBuilder
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
-            ->withVersion($version)
-            ->withData($encodedData)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
+            ->setVersion($version)
+            ->setData($encodedData)
             ->build();
 
         $this->logger?->notice('###### Painting QR code matrix ######', ['class' => self::class]);
 
         $this->matrixPainter
-            ->withOutputOptions($outputOptions)
+            ->setOutputOptions($outputOptions)
             ->paint($matrix);
 
         $this->logger?->notice('###### QR code was generated ######', ['class' => self::class]);

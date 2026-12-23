@@ -19,7 +19,7 @@ final class BitMatrixCreatorTest extends TestCase
     #[DataProvider('dataCalculate')]
     public function testCalculate(Version $version, int $expectedSize): void
     {
-        $matrix = $this->bitMatrixCreator->withVersion($version)->createEmptyMatrix();
+        $matrix = $this->bitMatrixCreator->setVersion($version)->createEmptyMatrix();
         $this->assertEquals($expectedSize, $matrix->size());
     }
 

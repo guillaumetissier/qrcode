@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\QrCode\Exception;
 
-final class UnhandledFileTypeException extends \Exception
+final class UnhandledFileTypeException extends \Exception implements QrCodeExceptionInterface
 {
     public function __construct(string $extension = '')
     {

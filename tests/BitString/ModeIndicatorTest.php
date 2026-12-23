@@ -22,7 +22,7 @@ class ModeIndicatorTest extends TestCase
     {
         $this->assertEquals(
             $expectedModeIndicator,
-            ModeIndicator::create()->withMode($mode)->bitString()->toString()
+            ModeIndicator::create()->setMode($mode)->bitString()->toString()
         );
     }
 

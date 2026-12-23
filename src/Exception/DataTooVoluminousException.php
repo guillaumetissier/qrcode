@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\QrCode\Exception;
 
-final class DataTooVoluminous extends \Exception
+final class DataTooVoluminousException extends \Exception implements QrCodeExceptionInterface
 {
     public function __construct()
     {

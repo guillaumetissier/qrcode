@@ -38,8 +38,8 @@ class NumECCodewordsCalculatorTest extends LoggerTestCase
         $this->assertEquals(
             $expectedNumEcCodewords,
             $this->calculator
-                ->withVersion($version)
-                ->withErrorCorrectionLevel($errorCorrectionLevel)
+                ->setVersion($version)
+                ->setErrorCorrectionLevel($errorCorrectionLevel)
                 ->calculate()
         );
     }

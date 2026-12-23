@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Guillaumetissier\QrCode\Decoder\Commands;
 
 use Guillaumetissier\PathUtilities\Path;
-use Guillaumetissier\QrCode\Exception\InvalidInput;
-use Guillaumetissier\QrCode\Exception\MissingOption;
+use Guillaumetissier\QrCode\Exception\InvalidInputException;
+use Guillaumetissier\QrCode\Exception\MissingOptionException;
 use Guillaumetissier\QrCode\Logger\ConsoleLogger;
 use Guillaumetissier\QrCode\Logger\LevelFilteredLogger;
 use Guillaumetissier\QrCode\QrCodeDecoder;
@@ -34,7 +34,7 @@ final class DecodeQrCodeCommand extends Command
 
         try {
             $decoded = QrCodeDecoder::create($consoleLogger, $this->extractLogLevel($input))
-                ->withImage($this->extractImage($input))
+                ->setImage($this->extractImage($input))
                 ->decode()
             ;
             $output->writeln($decoded->text());
@@ -48,35 +48,35 @@ final class DecodeQrCodeCommand extends Command
     }
 
     /**
-     * @throws MissingOption
-     * @throws InvalidInput
+     * @throws MissingOptionException
+     * @throws InvalidInputException
      */
     private function extractImage(InputInterface $input): string
     {
         if (!is_string($image = $input->getOption('in'))) {
-            throw new MissingOption('in');
+            throw new MissingOptionException('in');
         }
 
         $path = new Path($image);
         if (!$path->exists()) {
-            throw InvalidInput::invalidPath($path);
+            throw InvalidInputException::invalidPath($path);
         }
 
         return "$path";
     }
 
     /**
-     * @throws MissingOption
-     * @throws InvalidInput
+     * @throws MissingOptionException
+     * @throws InvalidInputException
      */
     private function extractLogLevel(InputInterface $input): string
     {
         if (!is_string($logLevel = $input->getOption('log'))) {
-            throw new MissingOption('log');
+            throw new MissingOptionException('log');
         }
 
         if (!in_array($logLevel, LevelFilteredLogger::LOG_LEVELS)) {
-            throw InvalidInput::notInSet('log', $logLevel, LevelFilteredLogger::LOG_LEVELS);
+            throw InvalidInputException::notInSet('log', $logLevel, LevelFilteredLogger::LOG_LEVELS);
         }
 
         return $logLevel;

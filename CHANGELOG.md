@@ -7,17 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-23
+
+The features and requirements (PHP 8.2, Symfony Console 6.4) are those of 1.4, but methods and exceptions are renamed:
+see "Upgrading from 1.x" in the README.
+
+### Removed
+- The deprecated aliases kept since 1.2.0 at the former place of the classes moved to `Spec\`:
+  `Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPositions` and its interface,
+  `Generator\BitMatrixBuilder\InfoModules\Builder\FormatInfoBuilder` and `VersionInfoBuilder`,
+  `Generator\BitMatrixBuilder\FormatInfoBuilderInterface` and `VersionInfoBuilderInterface`. Use
+  `Spec\DataCodewordPositions\*` and `Spec\InfoBuilder\*`.
+- The enums `Enums\Color`, `Direction`, `NumeralSystem` and `PowerOrder`, which nothing used.
+
 ### Changed
-- Dependabot no longer proposes the major versions of `symfony/console` and `phpunit/phpunit`, which require
-  PHP 8.4.
+- The `with…()` methods are renamed `set…()`: they modify the object and return it, while `with…()` announces a modified
+  copy. In the public API: `QrCodeGenerator::setData()`, `setErrorCorrectionLevel()` and `setOutputOptions()`,
+  `QrCodeDecoder::setImage()` and `setBitMatrix()`. The internal classes follow the same rule. Behaviour unchanged.
+- Exceptions `DataTooVoluminous`, `InvalidInput` and `MissingOption` are renamed `DataTooVoluminousException`,
+  `InvalidInputException` and `MissingOptionException`, like the other exceptions of the library.
+- `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Internal classes `BitStringFormatter`,
+  `BottomLeftVersionInfoPositions` and `HorizontalFormatInfoPositions` are `final` too, and `BaseCodewordBlocks`, which
+  is only extended, is `abstract`. A test checks that every class of `src/` is `final` or `abstract`.
+- Internal: `BitString\BitStringAware` is renamed `BitStringAwareInterface`, `BaseVersionSelector`
+  `AbstractVersionSelector` and `BaseCodewordBlocks` `AbstractCodewordBlocks`, like the other interfaces and abstract
+  classes.
 
 ### Added
-- Security: `SECURITY.md` (supported versions, private reporting through GitHub), Dependabot updates for the
+- `Exception\QrCodeExceptionInterface`, implemented by every exception of the library: catch it to handle them all. A
+  test checks that every exception implements it.
+- Security: `SECURITY.md` (2.x supported, private reporting through GitHub), Dependabot updates for the
   Composer dependencies and the GitHub Actions, and a `composer audit` step in CI. The actions are pinned to commit
   hashes.
 - Tests: `RoundTripTest` writes texts of every data mode to PNG and JPEG files (quality down to 30) at the four error
   correction levels, through the API and through the console commands, decodes them and checks that the same text
   comes back. It runs in CI with the other tests.
+- Dependabot does not propose the major versions of `symfony/console` and `phpunit/phpunit`, which require PHP 8.4.
+- Development: PHP_CodeSniffer 4 (`squizlabs/php_codesniffer` `^4.0`) instead of 3.
 
 ## [1.4.1] - 2026-12-23
 

@@ -79,7 +79,7 @@ final class BitMatrixBuilder implements BitMatrixBuilderInterface
         $this->logger?->notice('------ Creating empty matrix ------', ['class' => self::class]);
         $nonDataPositions = NonDataPositions::empty();
         $matrix = $this->bitMatrixCreator
-            ->withVersion($version)
+            ->setVersion($version)
             ->createEmptyMatrix();
 
         $this->logger?->notice("------ Placing function patterns ------", ['class' => self::class]);
@@ -87,7 +87,7 @@ final class BitMatrixBuilder implements BitMatrixBuilderInterface
             $this->logger?->info("Placing {$functionPatternType->value}", ['class' => self::class]);
             $this->patternsPlacerFactory
                 ->createPatternPlacer($functionPatternType)
-                ->withVersion($version)
+                ->setVersion($version)
                 ->place($matrix, $nonDataPositions);
         }
 
@@ -101,7 +101,7 @@ final class BitMatrixBuilder implements BitMatrixBuilderInterface
 
         $this->logger?->notice("------ Placing data codewords ------", ['class' => self::class]);
         $this->codewordsPlacer
-            ->withData($data)
+            ->setData($data)
             ->place($matrix, $nonDataPositions);
 
         // The version information and the dark module do not depend on the mask: they are placed before
@@ -109,7 +109,7 @@ final class BitMatrixBuilder implements BitMatrixBuilderInterface
         // so that masks are evaluated on the whole symbol (ISO/IEC 18004:2015 §7.8.3).
         $this->logger?->notice("------ Placing version information and dark module ------", ['class' => self::class]);
         $versionInfo = $this->versionInfoBuilder
-            ->withVersion($version)
+            ->setVersion($version)
             ->build();
 
         foreach (InformationModule::all() as $infoModule) {
@@ -125,11 +125,11 @@ final class BitMatrixBuilder implements BitMatrixBuilderInterface
 
         $this->logger?->notice("------ Masking matrix ------", ['class' => self::class]);
         [, $matrix] = $this->masker
-            ->withFunctionPatternPositions($nonDataPositions)
-            ->withFormatInfoPlacer(function (Mask $mask, BitMatrix $maskedMatrix) use ($errorCorrectionLevel): void {
+            ->setFunctionPatternPositions($nonDataPositions)
+            ->setFormatInfoPlacer(function (Mask $mask, BitMatrix $maskedMatrix) use ($errorCorrectionLevel): void {
                 $formatInfo = $this->formatInfoBuilder
-                    ->withMask($mask)
-                    ->withErrorCorrectionLevel($errorCorrectionLevel)
+                    ->setMask($mask)
+                    ->setErrorCorrectionLevel($errorCorrectionLevel)
                     ->build();
                 $this->placeInfoModule(InformationModule::HORIZONTAL_FORMAT_INFO, $formatInfo, $maskedMatrix);
                 $this->placeInfoModule(InformationModule::VERTICAL_FORMAT_INFO, $formatInfo, $maskedMatrix);
@@ -152,6 +152,6 @@ final class BitMatrixBuilder implements BitMatrixBuilderInterface
         $infoPlacer = $this->infoModulePlacerFactory
             ->createInfoModulePlacer($infoModule, $this->version());
 
-        $infoPlacer?->withData($info)->place($matrix);
+        $infoPlacer?->setData($info)->place($matrix);
     }
 }

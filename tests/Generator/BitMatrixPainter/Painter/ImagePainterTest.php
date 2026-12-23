@@ -5,7 +5,6 @@ namespace Guillaumetissier\QrCode\Tests\Generator\BitMatrixPainter\Painter;
 use Guillaumetissier\QrCode\Common\BitMatrix;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Canvas\CanvasInterface;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Painter\ImagePainter;
-use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Exception\NoDataException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -22,36 +21,35 @@ class ImagePainterTest extends TestCase
         $this->painter = new ImagePainter();
     }
 
-    public function testWithCanvasReturnsFluentInterface(): void
+    public function testSetCanvasReturnsFluentInterface(): void
     {
-        $this->assertSame($this->painter, $this->painter->withCanvas($this->canvas));
+        $this->assertSame($this->painter, $this->painter->setCanvas($this->canvas));
     }
 
-    public function testWithScaleReturnsFluentInterface(): void
+    public function testSetScaleReturnsFluentInterface(): void
     {
-        $this->assertSame($this->painter, $this->painter->withScale(5));
+        $this->assertSame($this->painter, $this->painter->setScale(5));
     }
 
-    public function testWithScaleThrowsExceptionForZero(): void
+    public function testSetScaleThrowsExceptionForZero(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Scale must be a positive integer');
 
-        $this->painter->withScale(0);
+        $this->painter->setScale(0);
     }
 
-    public function testWithScaleThrowsExceptionForNegative(): void
+    public function testSetScaleThrowsExceptionForNegative(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Scale must be a positive integer');
 
-        $this->painter->withScale(-5);
+        $this->painter->setScale(-5);
     }
 
     public function testPaintThrowsExceptionWhenCanvasNotSet(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(10);
+        $matrix = BitMatrix::zeros(10);
 
         $this->expectException(MissingInfoException::class);
 
@@ -60,12 +58,11 @@ class ImagePainterTest extends TestCase
 
     public function testPaintThrowsExceptionForEmptyMatrix(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(0);
+        $matrix = BitMatrix::fromArray([]);
 
         $this->expectException(NoDataException::class);
 
-        $this->painter->withCanvas($this->canvas)->paint($matrix);
+        $this->painter->setCanvas($this->canvas)->paint($matrix);
     }
 
     public function testPaintDrawsBackgroundRectangle(): void
@@ -78,7 +75,7 @@ class ImagePainterTest extends TestCase
             ->with('white', 0, 0, 50, 50); // 5 * 10 (default scale)
 
         $this->painter
-            ->withCanvas($this->canvas)
+            ->setCanvas($this->canvas)
             ->paint($matrix);
     }
 
@@ -92,18 +89,14 @@ class ImagePainterTest extends TestCase
             ->with('white', 0, 0, 100, 100); // 5 * 20 (custom scale)
 
         $this->painter
-            ->withCanvas($this->canvas)
-            ->withScale(20)
+            ->setCanvas($this->canvas)
+            ->setScale(20)
             ->paint($matrix);
     }
 
     public function testPaintDrawsSingleBlackModule(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(3);
-        $matrix->method('values')->willReturn((function () {
-            yield [Position::fromTopLeft(0, 0), true];
-        })());
+        $matrix = BitMatrix::fromArray([[1, 0, 0], [0, 0, 0], [0, 0, 0]]);
 
         $this->canvas
             ->expects($this->exactly(2))
@@ -132,18 +125,13 @@ class ImagePainterTest extends TestCase
             });
 
         $this->painter
-            ->withCanvas($this->canvas)
+            ->setCanvas($this->canvas)
             ->paint($matrix);
     }
 
     public function testPaintIgnoresWhiteModules(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(2);
-        $matrix->method('values')->willReturn((function () {
-            yield [Position::fromTopLeft(0, 0), false]; // White module - should not paint
-            yield [Position::fromTopLeft(0, 1), false]; // White module - should not paint
-        })());
+        $matrix = BitMatrix::zeros(2); // white modules only: nothing painted but the background
 
         $this->canvas
             ->expects($this->once()) // Only background
@@ -151,21 +139,14 @@ class ImagePainterTest extends TestCase
             ->with('white', 0, 0, 20, 20);
 
         $this->painter
-            ->withCanvas($this->canvas)
+            ->setCanvas($this->canvas)
             ->paint($matrix);
     }
 
     public function testPaintDrawsMultipleBlackModules(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(3);
-        $matrix->method('values')->willReturn((function () {
-            yield [Position::fromTopLeft(0, 0), true];  // Black at (0,0)
-            yield [Position::fromTopLeft(0, 1), false]; // White at (0,1)
-            yield [Position::fromTopLeft(1, 0), false]; // White at (1,0)
-            yield [Position::fromTopLeft(1, 1), true];  // Black at (1,1)
-            yield [Position::fromTopLeft(2, 2), true];  // Black at (2,2)
-        })());
+        // dark modules at (0,0), (1,1) and (2,2)
+        $matrix = BitMatrix::fromArray([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
 
         $expectedCalls = [
             ['white', 0, 0, 30, 30],    // Background
@@ -191,18 +172,14 @@ class ImagePainterTest extends TestCase
             });
 
         $this->painter
-            ->withCanvas($this->canvas)
+            ->setCanvas($this->canvas)
             ->paint($matrix);
     }
 
     public function testPaintWithCustomScaleCalculatesCorrectCoordinates(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(2);
-        $matrix->method('values')->willReturn((function () {
-            yield [Position::fromTopLeft(0, 0), true]; // White module - should not paint
-            yield [Position::fromTopLeft(0, 1), true]; // White module - should not paint
-        })());
+        // dark modules in the first column
+        $matrix = BitMatrix::fromArray([[1, 0], [1, 0]]);
 
         $scale = 5;
         $expectedCalls = [
@@ -227,30 +204,28 @@ class ImagePainterTest extends TestCase
             });
 
         $this->painter
-            ->withCanvas($this->canvas)
-            ->withScale($scale)
+            ->setCanvas($this->canvas)
+            ->setScale($scale)
             ->paint($matrix);
     }
 
     public function testPaintHandlesLargeMatrix(): void
     {
         $size = 100;
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn($size);
-        $matrix->method('values')->willReturn((function () use ($size) {
-            for ($row = 0; $row < $size; $row++) {
-                for ($col = 0; $col < $size; $col++) {
-                    yield [Position::fromTopLeft($row, $col), ($row + $col) % 2 === 0];
-                }
+        $checkerboard = [];
+        for ($row = 0; $row < $size; $row++) {
+            for ($col = 0; $col < $size; $col++) {
+                $checkerboard[$row][$col] = ($row + $col) % 2 === 0 ? 1 : 0;
             }
-        })());
+        }
+        $matrix = BitMatrix::fromArray($checkerboard);
 
         $this->canvas->method('paintRectangle')->willReturn(true);
 
         // Should not throw any exceptions
         $this->painter
-            ->withCanvas($this->canvas)
-            ->withScale(1)
+            ->setCanvas($this->canvas)
+            ->setScale(1)
             ->paint($matrix);
 
         $this->assertTrue(true);
@@ -260,7 +235,7 @@ class ImagePainterTest extends TestCase
     {
         $this->assertSame(
             $this->painter,
-            $this->painter->withCanvas($this->canvas)->withScale(7)
+            $this->painter->setCanvas($this->canvas)->setScale(7)
         );
     }
 }

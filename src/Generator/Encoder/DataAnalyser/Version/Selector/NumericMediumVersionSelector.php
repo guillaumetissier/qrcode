@@ -7,7 +7,7 @@ namespace Guillaumetissier\QrCode\Generator\Encoder\DataAnalyser\Version\Selecto
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 
-final class NumericMediumVersionSelector extends BaseVersionSelector
+final class NumericMediumVersionSelector extends AbstractVersionSelector
 {
     /*
      * see https://www.qrcode.com/en/about/version.html checked

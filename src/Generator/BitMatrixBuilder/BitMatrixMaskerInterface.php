@@ -10,7 +10,7 @@ use Guillaumetissier\QrCode\Enums\Mask;
 
 interface BitMatrixMaskerInterface
 {
-    public function withFunctionPatternPositions(NonDataPositionsInterface $functionPositions): self;
+    public function setFunctionPatternPositions(NonDataPositionsInterface $functionPositions): self;
 
     /**
      * Places the format information of a mask in the matrix masked with it, before its penalty score is
@@ -18,7 +18,7 @@ interface BitMatrixMaskerInterface
      *
      * @param callable(Mask, BitMatrix): void $formatInfoPlacer
      */
-    public function withFormatInfoPlacer(callable $formatInfoPlacer): self;
+    public function setFormatInfoPlacer(callable $formatInfoPlacer): self;
 
     /**
      * @return array{Mask, BitMatrix}

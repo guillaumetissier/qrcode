@@ -10,7 +10,7 @@ use Guillaumetissier\QrCode\Exception\MissingInfoException;
 
 interface DataCodewordPositionsInterface
 {
-    public function withSize(int $size): self;
+    public function setSize(int $size): self;
 
     /**
      * @return Generator<Position>

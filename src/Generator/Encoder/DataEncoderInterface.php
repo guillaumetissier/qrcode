@@ -11,13 +11,13 @@ use Guillaumetissier\QrCode\Enums\Version;
 
 interface DataEncoderInterface
 {
-    public function withData(string $data): self;
+    public function setData(string $data): self;
 
-    public function withMode(Mode $mode): self;
+    public function setMode(Mode $mode): self;
 
-    public function withVersion(Version $version): self;
+    public function setVersion(Version $version): self;
 
-    public function withErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
+    public function setErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
 
     public function encode(): BitString;
 }

@@ -5,7 +5,7 @@ namespace Guillaumetissier\QrCode\Tests\Generator\Encoder\DataAnalyser\Version\S
 use Guillaumetissier\QrCode\Tests\Logger\LoggerTestCase;
 use Guillaumetissier\QrCode\Generator\Encoder\DataAnalyser\Version\Selector\ByteQuartileVersionSelector;
 use Guillaumetissier\QrCode\Enums\Version;
-use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
+use Guillaumetissier\QrCode\Exception\DataTooVoluminousException;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class ByteQuartileVersionSelectorTest extends LoggerTestCase
@@ -119,7 +119,7 @@ class ByteQuartileVersionSelectorTest extends LoggerTestCase
 
     public function testVersionSelectorLimitMax(): void
     {
-        $this->expectException(DataTooVoluminous::class);
+        $this->expectException(DataTooVoluminousException::class);
 
         $this->selector->selectVersion(1664);
     }

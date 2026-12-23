@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\QrCode\Exception;
 
-final class ColorException extends \Exception
+final class ColorException extends \Exception implements QrCodeExceptionInterface
 {
     /**
      * @param array<int> $rgb

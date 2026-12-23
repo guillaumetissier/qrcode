@@ -11,9 +11,9 @@ use Guillaumetissier\QrCode\Enums\Version;
 
 interface EncoderInterface
 {
-    public function withData(string $data): self;
+    public function setData(string $data): self;
 
-    public function withErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
+    public function setErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
 
     public function version(): Version;
 

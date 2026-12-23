@@ -7,11 +7,11 @@ namespace Guillaumetissier\QrCode\BitString;
 use Guillaumetissier\QrCode\Enums\Mode;
 use Guillaumetissier\QrCode\Enums\Version;
 
-interface CharCountIndicatorInterface extends BitStringAware
+interface CharCountIndicatorInterface extends BitStringAwareInterface
 {
-    public function withMode(Mode $mode): self;
+    public function setMode(Mode $mode): self;
 
-    public function withVersion(Version $version): self;
+    public function setVersion(Version $version): self;
 
-    public function withData(string $data): self;
+    public function setData(string $data): self;
 }

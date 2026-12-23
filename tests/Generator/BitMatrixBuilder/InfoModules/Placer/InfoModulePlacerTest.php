@@ -34,10 +34,10 @@ final class InfoModulePlacerTest extends TestCase
         string $data,
         string $expected
     ): void {
-        $infoModulePlacer = new InfoModulePlacer($infoModulePositions->withVersion($version));
+        $infoModulePlacer = new InfoModulePlacer($infoModulePositions->setVersion($version));
         $matrix = BitMatrix::empty($version->size())->showValues();
         $infoModulePlacer
-            ->withData($this->createBitString($data))
+            ->setData($this->createBitString($data))
             ->place($matrix);
 
         $this->assertSame($expected, "$matrix");

@@ -27,7 +27,7 @@ final class DataCodewordPositionsTest extends TestCase
     public function testPositions(int $size, array $expectedPositions): void
     {
         $p = 0;
-        foreach ($this->positions->withSize($size)->positions() as $position) {
+        foreach ($this->positions->setSize($size)->positions() as $position) {
             $this->assertEquals($expectedPositions[$p], $position, "$position");
             $p++;
         }

@@ -58,9 +58,9 @@ class RoundTripTest extends TestCase
     ): void {
         $file = $this->tempFile(strtolower($fileType->name));
         QrCodeGenerator::create()
-            ->withData($text)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
-            ->withOutputOptions(new OutputOptions([
+            ->setData($text)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
+            ->setOutputOptions(new OutputOptions([
                 OutputOptions::FILENAME => $file,
                 OutputOptions::FILETYPE => $fileType,
                 OutputOptions::SCALE => $scale,
@@ -68,7 +68,7 @@ class RoundTripTest extends TestCase
             ]))
             ->generate();
 
-        $decoded = QrCodeDecoder::create()->withImage($file)->decode();
+        $decoded = QrCodeDecoder::create()->setImage($file)->decode();
 
         $this->assertSame($text, $decoded->text());
         $this->assertSame($errorCorrectionLevel, $decoded->errorCorrectionLevel());

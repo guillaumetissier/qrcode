@@ -14,16 +14,16 @@ final class BitMatrixBuilderTest extends TestCase
     public function testBuild(string $data, ErrorCorrectionLevel $errorCorrectionLevel, int $expectedVersion): void
     {
         $encoder = Encoder::create()
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
-            ->withData($data);
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
+            ->setData($data);
         $encodedData = $encoder->encode();
         $version = $encoder->version();
         $size = $version->size();
 
         $matrix = BitMatrixBuilder::create()
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
-            ->withVersion($version)
-            ->withData($encodedData)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
+            ->setVersion($version)
+            ->setData($encodedData)
             ->build();
 
         $this->assertSame($expectedVersion, $version->value);

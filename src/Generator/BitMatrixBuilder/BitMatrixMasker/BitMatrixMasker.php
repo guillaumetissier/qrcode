@@ -41,7 +41,7 @@ final class BitMatrixMasker implements BitMatrixMaskerInterface
     ) {
     }
 
-    public function withFunctionPatternPositions(NonDataPositionsInterface $functionPositions): self
+    public function setFunctionPatternPositions(NonDataPositionsInterface $functionPositions): self
     {
         $this->functionPatternPositions = $functionPositions;
 
@@ -51,7 +51,7 @@ final class BitMatrixMasker implements BitMatrixMaskerInterface
     /**
      * @param callable(Mask, BitMatrix): void $formatInfoPlacer
      */
-    public function withFormatInfoPlacer(callable $formatInfoPlacer): self
+    public function setFormatInfoPlacer(callable $formatInfoPlacer): self
     {
         $this->formatInfoPlacer = $formatInfoPlacer;
 
@@ -77,7 +77,7 @@ final class BitMatrixMasker implements BitMatrixMaskerInterface
 
             $this->logger?->info("Mask the matrix with mask {$mask->value}", ['class' => self::class]);
             $maskedMatrix = $masker
-                ->withFunctionPatternPositions($this->functionPatternPositions)
+                ->setFunctionPatternPositions($this->functionPatternPositions)
                 ->mask($matrix);
 
             if ($this->formatInfoPlacer !== null) {

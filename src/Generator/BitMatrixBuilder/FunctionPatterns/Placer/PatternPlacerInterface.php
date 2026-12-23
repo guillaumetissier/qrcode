@@ -10,7 +10,7 @@ use Guillaumetissier\QrCode\Enums\Version;
 
 interface PatternPlacerInterface
 {
-    public function withVersion(Version $version): self;
+    public function setVersion(Version $version): self;
 
     public function place(BitMatrix $matrix, NonDataPositionsInterface $functionPatternPositions): void;
 }

@@ -2,14 +2,14 @@
 
 namespace Guillaumetissier\QrCode\Tests\Spec\CodewordBlocks;
 
-use Guillaumetissier\QrCode\Spec\CodewordBlocks\BaseCodewordBlocks;
+use Guillaumetissier\QrCode\Spec\CodewordBlocks\AbstractCodewordBlocks;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Tests\Logger\LoggerTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class CodewordBlocksTestCase extends LoggerTestCase
 {
-    protected BaseCodewordBlocks $codewordBlocks;
+    protected AbstractCodewordBlocks $codewordBlocks;
 
     protected static int $TotalNumberOfCodewords = 0;
 
@@ -37,7 +37,7 @@ class CodewordBlocksTestCase extends LoggerTestCase
     public function testTotalNumCodewords(ErrorCorrectionLevel $ecLevel, int $expectedNumCodewords): void
     {
         $total = 0;
-        foreach ($this->codewordBlocks->withErrorCorrectionLevel($ecLevel)->getBlocks() as $numBlock) {
+        foreach ($this->codewordBlocks->setErrorCorrectionLevel($ecLevel)->getBlocks() as $numBlock) {
             [$num, $block] = $numBlock;
             $total += $num * $block->totalNumCodewords();
         }
@@ -56,7 +56,7 @@ class CodewordBlocksTestCase extends LoggerTestCase
     public function testNumDataCodewords(ErrorCorrectionLevel $ecLevel, int $expectedNumCodewords): void
     {
         $numDataCodewords = 0;
-        foreach ($this->codewordBlocks->withErrorCorrectionLevel($ecLevel)->getBlocks() as $numBlock) {
+        foreach ($this->codewordBlocks->setErrorCorrectionLevel($ecLevel)->getBlocks() as $numBlock) {
             [$num, $block] = $numBlock;
             $numDataCodewords += $num * $block->numDataCodewords();
         }
@@ -75,7 +75,7 @@ class CodewordBlocksTestCase extends LoggerTestCase
     public function testNumEcCodewords(ErrorCorrectionLevel $ecLevel, int $expectedNumCodewords): void
     {
         $numEcCodewords = 0;
-        foreach ($this->codewordBlocks->withErrorCorrectionLevel($ecLevel)->getBlocks() as $numBlock) {
+        foreach ($this->codewordBlocks->setErrorCorrectionLevel($ecLevel)->getBlocks() as $numBlock) {
             [$num, $block] = $numBlock;
             $numEcCodewords += $num * $block->numErrorCorrectionCodewords();
         }

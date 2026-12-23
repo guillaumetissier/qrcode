@@ -11,7 +11,7 @@ trait OutputOptionsDependentTrait
 {
     private ?OutputOptionsInterface $outputOptions = null;
 
-    public function withOutputOptions(OutputOptionsInterface $outputOptions): self
+    public function setOutputOptions(OutputOptionsInterface $outputOptions): self
     {
         $this->outputOptions = $outputOptions;
 

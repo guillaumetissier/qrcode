@@ -38,6 +38,6 @@ final class InfoModulePositionFactory implements InfoModulePositionFactoryInterf
             InformationModule::DARK_MODULE => new DarkModulePositions(),
         };
 
-        return $informationModule?->withVersion($version);
+        return $informationModule?->setVersion($version);
     }
 }

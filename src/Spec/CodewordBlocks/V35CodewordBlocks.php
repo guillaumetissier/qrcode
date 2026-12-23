@@ -9,7 +9,7 @@ use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 /**
  * ISO/IEC 18004:2015 table 9
  */
-final class V35CodewordBlocks extends BaseCodewordBlocks
+final class V35CodewordBlocks extends AbstractCodewordBlocks
 {
     public function __construct()
     {

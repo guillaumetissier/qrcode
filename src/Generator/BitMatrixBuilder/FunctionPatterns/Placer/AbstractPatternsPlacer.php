@@ -34,6 +34,6 @@ abstract class AbstractPatternsPlacer implements PatternPlacerInterface
     {
         $version = $this->version();
 
-        return $this->positions->withVersion($version)->positions();
+        return $this->positions->setVersion($version)->positions();
     }
 }

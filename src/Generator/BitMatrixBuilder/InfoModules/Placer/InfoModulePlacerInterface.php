@@ -9,7 +9,7 @@ use Guillaumetissier\QrCode\Common\BitMatrix;
 
 interface InfoModulePlacerInterface
 {
-    public function withData(BitStringInterface $data): self;
+    public function setData(BitStringInterface $data): self;
 
     public function place(BitMatrix $matrix): void;
 }

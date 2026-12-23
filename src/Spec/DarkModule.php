@@ -6,9 +6,9 @@ namespace Guillaumetissier\QrCode\Spec;
 
 use Guillaumetissier\BitString\BitStringImmutable;
 use Guillaumetissier\BitString\BitStringInterface;
-use Guillaumetissier\QrCode\BitString\BitStringAware;
+use Guillaumetissier\QrCode\BitString\BitStringAwareInterface;
 
-final class DarkModule implements BitStringAware
+final class DarkModule implements BitStringAwareInterface
 {
     public static function create(): self
     {

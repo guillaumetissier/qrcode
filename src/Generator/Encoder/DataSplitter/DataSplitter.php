@@ -49,7 +49,7 @@ final class DataSplitter implements DataSplitterInterface
         $errorCorrectionLevel = $this->errorCorrectionLevel();
         $blocks = $this->codewordBlocksFactory
             ->getCodewordBlocks($version)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
             ->getBlocks();
 
         /**

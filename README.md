@@ -26,9 +26,9 @@ use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 
 // Generate a QR code and save it to a file
 QrCodeGenerator::create()
-    ->withData('https://example.com')
-    ->withErrorCorrectionLevel(ErrorCorrectionLevel::MEDIUM)
-    ->withOutputOptions(new OutputOptions([
+    ->setData('https://example.com')
+    ->setErrorCorrectionLevel(ErrorCorrectionLevel::MEDIUM)
+    ->setOutputOptions(new OutputOptions([
         OutputOptions::FILENAME => 'qrcode.png',
         OutputOptions::SCALE    => 10,
         OutputOptions::QUALITY  => 80,
@@ -51,9 +51,9 @@ $logger = new Logger('qrcode');
 $logger->pushHandler(new StreamHandler('php://stdout'));
 
 QrCodeGenerator::create($logger, LogLevel::DEBUG)
-    ->withData('Hello World')
-    ->withErrorCorrectionLevel(ErrorCorrectionLevel::HIGH)
-    ->withOutputOptions(new OutputOptions([
+    ->setData('Hello World')
+    ->setErrorCorrectionLevel(ErrorCorrectionLevel::HIGH)
+    ->setOutputOptions(new OutputOptions([
         OutputOptions::FILENAME => 'qrcode.png',
     ]))
     ->generate();
@@ -66,8 +66,8 @@ use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptions;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\File\FileType;
 
 QrCodeGenerator::create()
-    ->withData('Hello World')
-    ->withOutputOptions(new OutputOptions([
+    ->setData('Hello World')
+    ->setOutputOptions(new OutputOptions([
         OutputOptions::FILETYPE => FileType::PNG,
         OutputOptions::SCALE    => 10,
     ]))
@@ -80,8 +80,8 @@ Without `FILENAME` nor `FILETYPE`, the QR code is printed in the console, ready 
 
 ```php
 QrCodeGenerator::create()
-    ->withData('https://example.com')
-    ->withOutputOptions(new OutputOptions([]))
+    ->setData('https://example.com')
+    ->setOutputOptions(new OutputOptions([]))
     ->generate();
 ```
 
@@ -96,7 +96,7 @@ is included and the colors are forced to black on white (ANSI codes), whatever t
 use Guillaumetissier\QrCode\QrCodeDecoder;
 
 $decoded = QrCodeDecoder::create()
-    ->withImage('qrcode.png') // or a GdImage, e.g. imagecreatefrompng('qrcode.png')
+    ->setImage('qrcode.png') // or a GdImage, e.g. imagecreatefrompng('qrcode.png')
     ->decode();
 
 $decoded->text();                  // the text, in UTF-8
@@ -138,11 +138,11 @@ A `BitMatrix` (dark module = 1, with or without its quiet zone) can be given ins
 
 ```php
 $decoded = QrCodeDecoder::create()
-    ->withBitMatrix($bitMatrix)
+    ->setBitMatrix($bitMatrix)
     ->decode();
 ```
 
-`withImage()` and `withBitMatrix()` replace each other: the last call wins.
+`setImage()` and `setBitMatrix()` replace each other: the last call wins.
 
 The format and version information are read from either of their two copies, with up to 3 errors each, and each
 block is corrected with Reed-Solomon. Numeric, alphanumeric and byte segments are supported, with the ECIs
@@ -342,14 +342,51 @@ public API:
 - `QrCodeGenerator` and `QrCodeDecoder`, and the `DecodedQrCode` result of the decoder
 - `Generator\Commands\Output\OutputOptions` and `Generator\BitMatrixPainter\File\FileType`
 - `Common\BitMatrix`, the input of the decoder
-- `Enums\*` and `Exception\*`
+- `Enums\*` and `Exception\*`: every exception implements `Exception\QrCodeExceptionInterface`
 - the `app:generate-qrcode` and `app:decode-qrcode` commands and their options
 
 Everything else (`Generator\Encoder`, `Generator\BitMatrixBuilder`, `Decoder\BitMatrixReader`, `Decoder\Decoder`,
 `Spec\*`, `BitString\*`…) is internal: it may change in a minor version, whether or not it is marked `@internal`.
 When an internal class moves, its former name is kept as a deprecated alias, when possible, until the next major
-version. For instance, the classes moved to `Spec\` in 1.2.0 (`DataCodewordPositions`, `FormatInfoBuilder`,
-`VersionInfoBuilder` and their interfaces) can still be used under their former name until 2.0.0.
+version.
+
+All classes are `final`, or `abstract` when other classes of the library extend them: extend none of them, and do not
+mock them in your tests (build a real `BitMatrix` with `BitMatrix::fromArray()` instead).
+
+## Upgrading from 1.x
+
+Version 2.0.0 has the features of 1.4 and the same requirements (PHP 8.2, Symfony Console 6.4). It renames methods and
+exceptions, and removes what 1.x deprecated:
+
+- The `with…()` methods are renamed `set…()`: they always modified the object they are called on, while `with…()`
+  announces a modified copy. They still return the object, so calls can be chained as before:
+
+| 1.x | 2.0 |
+|-----|-----|
+| `QrCodeGenerator::withData()` | `QrCodeGenerator::setData()` |
+| `QrCodeGenerator::withErrorCorrectionLevel()` | `QrCodeGenerator::setErrorCorrectionLevel()` |
+| `QrCodeGenerator::withOutputOptions()` | `QrCodeGenerator::setOutputOptions()` |
+| `QrCodeDecoder::withImage()` | `QrCodeDecoder::setImage()` |
+| `QrCodeDecoder::withBitMatrix()` | `QrCodeDecoder::setBitMatrix()` |
+
+- The aliases kept at the former place of the classes moved to `Spec\` in 1.2.0 are removed. Use the new names:
+
+| Removed | Use instead |
+|---------|-------------|
+| `Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPositions` | `Spec\DataCodewordPositions\DataCodewordPositions` |
+| `Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPositionsInterface` | `Spec\DataCodewordPositions\DataCodewordPositionsInterface` |
+| `Generator\BitMatrixBuilder\InfoModules\Builder\FormatInfoBuilder` | `Spec\InfoBuilder\FormatInfoBuilder` |
+| `Generator\BitMatrixBuilder\InfoModules\Builder\VersionInfoBuilder` | `Spec\InfoBuilder\VersionInfoBuilder` |
+| `Generator\BitMatrixBuilder\FormatInfoBuilderInterface` | `Spec\InfoBuilder\FormatInfoBuilderInterface` |
+| `Generator\BitMatrixBuilder\VersionInfoBuilderInterface` | `Spec\InfoBuilder\VersionInfoBuilderInterface` |
+
+- The enums `Enums\Color`, `Direction`, `NumeralSystem` and `PowerOrder`, which nothing used, are removed.
+- `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Build a real one with
+  `BitMatrix::fromArray()`, `zeros()` or `empty()`.
+- Three exceptions are renamed, like the others, with the `Exception` suffix: `Exception\DataTooVoluminous`,
+  `Exception\InvalidInput` and `Exception\MissingOption` become `DataTooVoluminousException`,
+  `InvalidInputException` and `MissingOptionException`.
+- New: `Exception\QrCodeExceptionInterface`, implemented by every exception of the library, to catch them all.
 
 ## Upgrading from 0.x
 

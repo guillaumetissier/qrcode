@@ -78,8 +78,8 @@ final class FormatInfoReader implements FormatInfoReaderInterface
             foreach (ErrorCorrectionLevel::cases() as $errorCorrectionLevel) {
                 foreach (Mask::all() as $mask) {
                     $bits = $this->formatInfoBuilder
-                        ->withErrorCorrectionLevel($errorCorrectionLevel)
-                        ->withMask($mask)
+                        ->setErrorCorrectionLevel($errorCorrectionLevel)
+                        ->setMask($mask)
                         ->build()
                         ->toString();
                     $this->candidates[$bits] = [$errorCorrectionLevel, $mask];

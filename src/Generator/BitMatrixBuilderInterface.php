@@ -11,11 +11,11 @@ use Guillaumetissier\QrCode\Enums\Version;
 
 interface BitMatrixBuilderInterface
 {
-    public function withErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
+    public function setErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
 
-    public function withVersion(Version $version): self;
+    public function setVersion(Version $version): self;
 
-    public function withData(BitStringInterface $data): self;
+    public function setData(BitStringInterface $data): self;
 
     public function build(): BitMatrix;
 }

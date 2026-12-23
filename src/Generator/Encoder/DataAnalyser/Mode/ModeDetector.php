@@ -26,7 +26,7 @@ final class ModeDetector implements ModeDetectorInterface
     {
     }
 
-    public function withData(string $data): self
+    public function setData(string $data): self
     {
         $this->data = $data;
 

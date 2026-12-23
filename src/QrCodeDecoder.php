@@ -70,7 +70,7 @@ final class QrCodeDecoder
     /**
      * @param string|GdImage $image path of a PNG, JPEG, GIF, WebP or BMP file, or a GD image
      */
-    public function withImage(string|GdImage $image): self
+    public function setImage(string|GdImage $image): self
     {
         $this->image = $image;
         $this->bitMatrix = null;
@@ -78,7 +78,7 @@ final class QrCodeDecoder
         return $this;
     }
 
-    public function withBitMatrix(BitMatrix $bitMatrix): self
+    public function setBitMatrix(BitMatrix $bitMatrix): self
     {
         $this->bitMatrix = $bitMatrix;
         $this->image = null;

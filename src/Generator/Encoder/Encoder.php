@@ -25,7 +25,7 @@ use Guillaumetissier\QrCode\Generator\EncoderInterface;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Enums\Mode;
 use Guillaumetissier\QrCode\Enums\Version;
-use Guillaumetissier\QrCode\Exception\DataTooVoluminous;
+use Guillaumetissier\QrCode\Exception\DataTooVoluminousException;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 
@@ -87,7 +87,7 @@ final class Encoder implements EncoderInterface
 
         $this->logger?->notice('------ Detecting mode ------', ['class' => self::class]);
 
-        $mode = $this->modeDetector->withData($data)->detect();
+        $mode = $this->modeDetector->setData($data)->detect();
 
         $this->logger?->notice('------ Detecting version ------', ['class' => self::class]);
 
@@ -102,17 +102,17 @@ final class Encoder implements EncoderInterface
         $this->logger?->notice('------ Encoding data ------', ['class' => self::class]);
 
         $encodedBitString = $this->dataEncoder
-            ->withData($data)
-            ->withMode($mode)
-            ->withVersion($this->version)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
+            ->setData($data)
+            ->setMode($mode)
+            ->setVersion($this->version)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
             ->encode();
 
         $this->logger?->notice('------ Splitting encoded data ------', ['class' => self::class]);
 
         $dataBlocks = $this->dataSplitter
-            ->withVersion($this->version)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
+            ->setVersion($this->version)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
             ->split($encodedBitString);
 
         $this->logger?->notice('------ Calculating error codes ------', ['class' => self::class]);
@@ -132,7 +132,7 @@ final class Encoder implements EncoderInterface
      * next version as long as the ECI header, the mode indicator, the character count indicator and the data
      * do not fit in the data codewords.
      *
-     * @throws DataTooVoluminous
+     * @throws DataTooVoluminousException
      * @throws MissingInfoException
      */
     private function versionFittingEciHeader(
@@ -145,18 +145,18 @@ final class Encoder implements EncoderInterface
 
         while (true) {
             $bitCount = $this->eciHeader->bitString()->bitCount()
-                + $this->modeIndicator->withMode($mode)->bitString()->bitCount()
-                + $this->charCountIndicator->withMode($mode)->withVersion($version)->withData($data)->bitString()
+                + $this->modeIndicator->setMode($mode)->bitString()->bitCount()
+                + $this->charCountIndicator->setMode($mode)->setVersion($version)->setData($data)->bitString()
                     ->bitCount()
                 + 8 * strlen($data);
 
-            if ($bitCount <= 8 * $dataCodewordsCounter->withVersion($version)->count()) {
+            if ($bitCount <= 8 * $dataCodewordsCounter->setVersion($version)->count()) {
                 return $version;
             }
 
             $nextVersion = Version::tryFrom($version->value + 1);
             if ($nextVersion === null) {
-                throw new DataTooVoluminous();
+                throw new DataTooVoluminousException();
             }
 
             $this->logger?->info("ECI header does not fit in version {$version->value}", ['class' => self::class]);

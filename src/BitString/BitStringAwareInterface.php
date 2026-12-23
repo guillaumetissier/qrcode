@@ -6,7 +6,7 @@ namespace Guillaumetissier\QrCode\BitString;
 
 use Guillaumetissier\BitString\BitStringInterface;
 
-interface BitStringAware
+interface BitStringAwareInterface
 {
     public function bitString(): BitStringInterface;
 }

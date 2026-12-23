@@ -17,5 +17,5 @@ interface PatternPositionsInterface
      */
     public function positions(): Generator;
 
-    public function withVersion(Version $version): self;
+    public function setVersion(Version $version): self;
 }
