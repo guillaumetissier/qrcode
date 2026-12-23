@@ -10,7 +10,7 @@ use Guillaumetissier\QrCode\Common\Position;
 final class BitMatrix
 {
     /**
-     * @var list<list<int|null>> $matrix
+     * @var array<int, array<int, int|null>> $matrix
      */
     private array $matrix;
 
@@ -146,15 +146,13 @@ final class BitMatrix
      */
     public function toArray(bool $marginIncluded = false): array
     {
-        if ($marginIncluded) {
-            return $this->matrix;
-        }
+        $size = $this->size($marginIncluded);
+        $offset = $marginIncluded ? 0 : $this->margin;
 
-        return
-            array_map(
-                fn(array $row): array => array_slice($row, $this->margin, $this->size),
-                array_slice($this->matrix, $this->margin, $this->size)
-            );
+        return array_map(
+            fn(array $row): array => array_slice($row, $offset, $size),
+            array_slice($this->matrix, $offset, $size)
+        );
     }
 
     public function toString(bool $marginIncluded = false): string
@@ -188,25 +186,14 @@ final class BitMatrix
      * @param int|null $value
      * @param int $size
      * @param int $margin
-     * @return array<array<int|null>>
+     * @return list<list<int|null>>
      */
     private static function buildArrayWithMargin(?int $value, int $size, int $margin): array
     {
-        $totalSize = $size + 2 * $margin;
+        $border = array_fill(0, $margin, 0);
+        $internalRow = [...$border, ...array_fill(0, $size, $value), ...$border];
+        $externalRows = array_fill(0, $margin, array_fill(0, $size + 2 * $margin, 0));
 
-        $internalRow = array_fill(0, $totalSize, $value);
-        for ($i = 0; $i < $margin; $i++) {
-            $internalRow[$i] = 0;
-            $internalRow[$totalSize - $i - 1] = 0;
-        }
-
-        $externalRow = array_fill(0, $totalSize, 0);
-        $array = array_fill(0, $totalSize, $internalRow);
-        for ($i = 0; $i < $margin; $i++) {
-            $array[$i] = $externalRow;
-            $array[$totalSize - $i - 1] = $externalRow;
-        }
-
-        return $array;
+        return [...$externalRows, ...array_fill(0, $size, $internalRow), ...$externalRows];
     }
 }

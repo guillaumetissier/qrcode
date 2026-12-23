@@ -149,7 +149,7 @@ final class PerspectiveTransform
             $solution[$row] = $sum / $matrix[$row][$row];
         }
 
-        return $solution;
+        return array_values($solution);
     }
 
     /**

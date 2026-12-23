@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Development: PHPStan 2 (`phpstan/phpstan` `^2.4`) instead of 1, still at level max. Internal types are more precise
+  and two checks that could never fail are removed; the behaviour of the public API is unchanged.
+- Development: `actions/checkout` 7 in CI instead of 4.
+
 ## [2.0.0] - 2026-12-23
 
 The features and requirements (PHP 8.2, Symfony Console 6.4) are those of 1.4, but methods and exceptions are renamed:

@@ -6,6 +6,7 @@ namespace Guillaumetissier\QrCode\Generator\BitMatrixPainter\Canvas;
 
 use GdImage;
 use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptionsDependentTrait;
+use Guillaumetissier\QrCode\Exception\ImageNotCreatedException;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Exception\UnhandledFileTypeException;
 use Guillaumetissier\QrCode\Exception\ColorException;
@@ -33,9 +34,13 @@ final class Image implements CanvasInterface
 
     /**
      * @throws ColorException
+     * @throws ImageNotCreatedException if a side is not at least 1 pixel
      */
     private function __construct(int $width, int $height, private readonly ?IOLoggerInterface $logger = null)
     {
+        if ($width < 1 || $height < 1) {
+            throw new ImageNotCreatedException();
+        }
         $this->image = imagecreatetruecolor($width, $height);
         $this->addColorToPalette(self::BLACK, 0, 0, 0);
         $this->addColorToPalette(self::WHITE, 255, 255, 255);
@@ -51,6 +56,9 @@ final class Image implements CanvasInterface
     }
 
     /**
+     * @param int<0, 255> $red
+     * @param int<0, 255> $green
+     * @param int<0, 255> $blue
      * @throws ColorException
      */
     public function addColorToPalette(string $colorName, int $red, int $green, int $blue): self

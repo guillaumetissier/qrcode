@@ -51,14 +51,14 @@ final class Deinterleaver implements DeinterleaverInterface
         $data = array_fill(0, count($numDataCodewords), []);
         $ec = array_fill(0, count($numEcCodewords), []);
         $index = 0;
-        for ($column = 0; $column < max($numDataCodewords); $column++) {
+        for ($column = 0; $column < max(0, ...$numDataCodewords); $column++) {
             foreach ($numDataCodewords as $block => $num) {
                 if ($column < $num) {
                     $data[$block][] = $codewords[$index++] ?? 0;
                 }
             }
         }
-        for ($column = 0; $column < max($numEcCodewords); $column++) {
+        for ($column = 0; $column < max(0, ...$numEcCodewords); $column++) {
             foreach ($numEcCodewords as $block => $num) {
                 if ($column < $num) {
                     $ec[$block][] = $codewords[$index++] ?? 0;

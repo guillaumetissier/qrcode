@@ -17,7 +17,7 @@ final class DataCodewordPlacerTest extends TestCase
 {
     /**
      * @param int $size
-     * @param array<Position> $alreadySetPositions
+     * @param list<Position> $alreadySetPositions
      * @param string $data
      * @param string $expectedMatrix
      * @return void
@@ -37,7 +37,7 @@ final class DataCodewordPlacerTest extends TestCase
     }
 
     /**
-     * @return Generator<array{int, array<Position>, string, string}>
+     * @return Generator<array{int, list<Position>, string, string}>
      */
     public static function dataPlace(): Generator
     {

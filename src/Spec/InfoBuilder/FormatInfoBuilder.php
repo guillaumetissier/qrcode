@@ -91,7 +91,7 @@ final class FormatInfoBuilder implements FormatInfoBuilderInterface
             ->bitString());
 
         // create corresponding polynomial in GF(2) from bitString
-        $bits = $this->converter->fromBitString($formatInformation);
+        $bits = array_values($this->converter->fromBitString($formatInformation));
         $polynomial = Polynomial::fromCoefficients($this->gf, $bits);
 
         // multiply the polynomial by x^10

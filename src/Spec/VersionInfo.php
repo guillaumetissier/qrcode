@@ -8,7 +8,6 @@ use Guillaumetissier\BitString\BitStringImmutable;
 use Guillaumetissier\BitString\BitStringInterface;
 use Guillaumetissier\QrCode\Common\Helper\BitStringFormatter;
 use Guillaumetissier\QrCode\Enums\Version;
-use Guillaumetissier\QrCode\Exception\MissingInfoException;
 
 final class VersionInfo
 {
@@ -25,16 +24,8 @@ final class VersionInfo
     {
     }
 
-    /**
-     * @return BitStringInterface|null
-     * @throws MissingInfoException
-     */
     public function bitString(): ?BitStringInterface
     {
-        if (!$this->version instanceof Version) {
-            throw MissingInfoException::missingInfo('version', self::class);
-        }
-
         $bitString = match ($this->version) {
             Version::V07 => BitStringFormatter::normalize("00 0111 1100 1001 0100"),
             Version::V08 => BitStringFormatter::normalize("00 1000 0101 1011 1100"),
