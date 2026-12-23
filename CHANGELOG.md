@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `composer.json` and never ran. It is now a Composer script calling `scripts/install-git-hooks.php`, which keeps an
   existing hook and works without a Unix shell.
 
+### Changed
+- `app:generate-qrcode` and `app:decode-qrcode` are named with the `#[AsCommand]` attribute instead of the
+  `$defaultName` property, deprecated since Symfony 6.1. They now show a description in `console.php list`.
+
 ## [1.3.1] - 2026-12-23
 
 ### Fixed

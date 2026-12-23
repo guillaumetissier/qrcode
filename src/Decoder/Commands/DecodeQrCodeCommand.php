@@ -11,15 +11,15 @@ use Guillaumetissier\QrCode\Logger\ConsoleLogger;
 use Guillaumetissier\QrCode\Logger\LevelFilteredLogger;
 use Guillaumetissier\QrCode\QrCodeDecoder;
 use Psr\Log\LogLevel;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'app:decode-qrcode', description: 'Decodes a QR code from an image')]
 final class DecodeQrCodeCommand extends Command
 {
-    protected static $defaultName = 'app:decode-qrcode';
-
     protected function configure(): void
     {
         $this
