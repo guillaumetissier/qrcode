@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Security: `SECURITY.md` (supported versions, private reporting through GitHub), Dependabot updates for the
+  Composer dependencies and the GitHub Actions, and a `composer audit` step in CI. The actions are pinned to commit
+  hashes.
+
 ## [1.4.1] - 2026-12-23
 
 ### Fixed
