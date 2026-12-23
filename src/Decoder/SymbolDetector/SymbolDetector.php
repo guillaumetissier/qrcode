@@ -61,13 +61,10 @@ final class SymbolDetector
             }
             $this->logger?->output(
                 sprintf(
-                    'Finder patterns at (%.1f, %.1f), (%.1f, %.1f), (%.1f, %.1f), symbol of %d modules%s',
-                    $topLeft->x(),
-                    $topLeft->y(),
-                    $topRight->x(),
-                    $topRight->y(),
-                    $bottomLeft->x(),
-                    $bottomLeft->y(),
+                    'Finder patterns at %s, %s, %s, symbol of %d modules%s',
+                    $topLeft->center(),
+                    $topRight->center(),
+                    $bottomLeft->center(),
                     $size,
                     $inverted ? ', light on dark' : ''
                 ),
@@ -117,7 +114,8 @@ final class SymbolDetector
     private function moduleSize(FinderPattern $topLeft, FinderPattern $topRight, FinderPattern $bottomLeft): float
     {
         $measured = ($topLeft->moduleSize() + $topRight->moduleSize() + $bottomLeft->moduleSize()) / 3;
-        $angle = atan2($topRight->y() - $topLeft->y(), $topRight->x() - $topLeft->x());
+        $alongRow = $topRight->center()->minus($topLeft->center());
+        $angle = atan2($alongRow->y(), $alongRow->x());
         // angle between the symbol and the nearest axis of the image, from -π/4 to π/4
         $angle -= round($angle / (M_PI / 2)) * (M_PI / 2);
 
@@ -137,19 +135,19 @@ final class SymbolDetector
         FinderPattern $other,
         float $moduleSize
     ): ?int {
-        $otherDistance = $from->distance($other);
-        $offsetX = ($other->x() - $from->x()) / $otherDistance * self::TIMING_OFFSET * $moduleSize;
-        $offsetY = ($other->y() - $from->y()) / $otherDistance * self::TIMING_OFFSET * $moduleSize;
+        // from the line between the finder pattern centers to the timing pattern
+        $towardsOther = $other->center()->minus($from->center());
+        $offset = $towardsOther->times(self::TIMING_OFFSET * $moduleSize / $towardsOther->length());
+        $start = $from->center()->plus($offset);
+        $line = $to->center()->minus($from->center());
 
-        $length = $from->distance($to);
-        $steps = (int) ceil($length * 2);
+        // a sample every half pixel
+        $steps = (int) ceil($line->length() * 2);
         $runs = 0;
         $previous = null;
         for ($step = 0; $step <= $steps; $step++) {
-            $t = $step / $steps;
-            $x = $from->x() + $t * ($to->x() - $from->x()) + $offsetX;
-            $y = $from->y() + $t * ($to->y() - $from->y()) + $offsetY;
-            $dark = $image->isDark((int) floor($x), (int) floor($y));
+            $point = $start->plus($line->times($step / $steps));
+            $dark = $image->isDark($point->pixelX(), $point->pixelY());
             if ($dark !== $previous) {
                 $runs++;
                 $previous = $dark;

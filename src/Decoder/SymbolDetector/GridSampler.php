@@ -41,20 +41,18 @@ final class GridSampler
         int $size
     ): BitMatrix {
         $distance = $size - 2 * self::FINDER_CENTER;
-        $colX = ($topRight->x() - $topLeft->x()) / $distance;
-        $colY = ($topRight->y() - $topLeft->y()) / $distance;
-        $rowX = ($bottomLeft->x() - $topLeft->x()) / $distance;
-        $rowY = ($bottomLeft->y() - $topLeft->y()) / $distance;
+        // displacements of one module along a row and along a column of the symbol
+        $alongRow = $topRight->center()->minus($topLeft->center())->times(1 / $distance);
+        $alongColumn = $bottomLeft->center()->minus($topLeft->center())->times(1 / $distance);
 
         $matrix = BitMatrix::zeros($size);
         for ($row = 0; $row < $size; $row++) {
             for ($col = 0; $col < $size; $col++) {
                 // center of the module, from the center of the top left finder pattern
-                $dCol = $col + 0.5 - self::FINDER_CENTER;
-                $dRow = $row + 0.5 - self::FINDER_CENTER;
-                $x = $topLeft->x() + $dCol * $colX + $dRow * $rowX;
-                $y = $topLeft->y() + $dCol * $colY + $dRow * $rowY;
-                if ($image->isDark((int) floor($x), (int) floor($y))) {
+                $center = $topLeft->center()
+                    ->plus($alongRow->times($col + 0.5 - self::FINDER_CENTER))
+                    ->plus($alongColumn->times($row + 0.5 - self::FINDER_CENTER));
+                if ($image->isDark($center->pixelX(), $center->pixelY())) {
                     $matrix->setValue(Position::fromTopLeft($col, $row), 1);
                 }
             }

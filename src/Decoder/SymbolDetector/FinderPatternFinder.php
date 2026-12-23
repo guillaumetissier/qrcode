@@ -94,7 +94,7 @@ final class FinderPatternFinder
     /**
      * Checks the candidate across its column, then across its row again, to center it.
      *
-     * @return array{float, float, float}|null center and module size of the pattern, null if it is not one
+     * @return array{Point, float}|null center and module size of the pattern, null if it is not one
      */
     private function crossCheck(BinaryImage $image, float $x, int $y, int $horizontalTotal): ?array
     {
@@ -110,7 +110,7 @@ final class FinderPatternFinder
         }
         [$centerX, $horizontalTotal] = $horizontal;
 
-        return [$centerX, $centerY, ($horizontalTotal + $verticalTotal) / 14];
+        return [new Point($centerX, $centerY), ($horizontalTotal + $verticalTotal) / 14];
     }
 
     /**
@@ -193,16 +193,16 @@ final class FinderPatternFinder
      * @param list<FinderPattern> $candidates
      * @return list<FinderPattern>
      */
-    private function addCandidate(array $candidates, float $x, float $y, float $moduleSize): array
+    private function addCandidate(array $candidates, Point $center, float $moduleSize): array
     {
         foreach ($candidates as $index => $candidate) {
-            if ($candidate->isNear($x, $y, $moduleSize)) {
-                $candidates[$index] = $candidate->combine($x, $y, $moduleSize);
+            if ($candidate->isNear($center, $moduleSize)) {
+                $candidates[$index] = $candidate->combine($center, $moduleSize);
 
                 return $candidates;
             }
         }
-        $candidates[] = new FinderPattern($x, $y, $moduleSize);
+        $candidates[] = new FinderPattern($center, $moduleSize);
 
         return $candidates;
     }
@@ -284,9 +284,9 @@ final class FinderPatternFinder
             default => [$c, $a, $b],
         };
 
-        $crossProduct = ($p->x() - $topLeft->x()) * ($q->y() - $topLeft->y())
-            - ($p->y() - $topLeft->y()) * ($q->x() - $topLeft->x());
+        $toP = $p->center()->minus($topLeft->center());
+        $toQ = $q->center()->minus($topLeft->center());
 
-        return $crossProduct > 0 ? [$topLeft, $p, $q] : [$topLeft, $q, $p];
+        return $toP->crossProduct($toQ) > 0 ? [$topLeft, $p, $q] : [$topLeft, $q, $p];
     }
 }

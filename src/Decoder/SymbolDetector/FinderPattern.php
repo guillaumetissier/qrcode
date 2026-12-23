@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Guillaumetissier\QrCode\Decoder\SymbolDetector;
 
 /**
- * A finder pattern found in an image: its center, in pixels, and the size of its modules.
+ * A finder pattern found in an image: its center and the size of its modules, in pixels.
  *
  * @internal
  */
@@ -15,21 +15,15 @@ final class FinderPattern
      * @param int $count number of scan lines it was found on
      */
     public function __construct(
-        private readonly float $x,
-        private readonly float $y,
+        private readonly Point $center,
         private readonly float $moduleSize,
         private readonly int $count = 1
     ) {
     }
 
-    public function x(): float
+    public function center(): Point
     {
-        return $this->x;
-    }
-
-    public function y(): float
-    {
-        return $this->y;
+        return $this->center;
     }
 
     public function moduleSize(): float
@@ -43,25 +37,25 @@ final class FinderPattern
     }
 
     /**
-     * @return bool true if the pattern found at ($x, $y) is this one
+     * @return bool true if the pattern found at $center is this one
      */
-    public function isNear(float $x, float $y, float $moduleSize): bool
+    public function isNear(Point $center, float $moduleSize): bool
     {
-        return abs($x - $this->x) <= $this->moduleSize
-            && abs($y - $this->y) <= $this->moduleSize
+        return abs($center->x() - $this->center->x()) <= $this->moduleSize
+            && abs($center->y() - $this->center->y()) <= $this->moduleSize
             && abs($moduleSize - $this->moduleSize) <= max(1.0, $this->moduleSize / 2);
     }
 
     /**
-     * @return self this pattern, with one more scan line it was found on
+     * @return self this pattern, with one more scan line it was found on: the averages of the centers and of the
+     *     module sizes
      */
-    public function combine(float $x, float $y, float $moduleSize): self
+    public function combine(Point $center, float $moduleSize): self
     {
         $count = $this->count + 1;
 
         return new self(
-            ($this->count * $this->x + $x) / $count,
-            ($this->count * $this->y + $y) / $count,
+            $this->center->times($this->count)->plus($center)->times(1 / $count),
             ($this->count * $this->moduleSize + $moduleSize) / $count,
             $count
         );
@@ -69,6 +63,6 @@ final class FinderPattern
 
     public function distance(self $other): float
     {
-        return hypot($this->x - $other->x, $this->y - $other->y);
+        return $this->center->distance($other->center);
     }
 }

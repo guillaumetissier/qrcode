@@ -40,8 +40,9 @@ class FinderPatternFinderTest extends TestCase
             [[$near, $near], [$far, $near], [$near, $far]]
         );
         foreach ($patterns as $index => $pattern) {
-            $this->assertEqualsWithDelta($expected[$index][0], $pattern->x(), $scale, "x of pattern $index");
-            $this->assertEqualsWithDelta($expected[$index][1], $pattern->y(), $scale, "y of pattern $index");
+            $center = $pattern->center();
+            $this->assertEqualsWithDelta($expected[$index][0], $center->x(), $scale, "x of pattern $index");
+            $this->assertEqualsWithDelta($expected[$index][1], $center->y(), $scale, "y of pattern $index");
             $this->assertEqualsWithDelta($scale, $pattern->moduleSize(), $scale / 2.0, "module size $index");
         }
     }

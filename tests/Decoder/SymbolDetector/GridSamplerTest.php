@@ -6,6 +6,7 @@ namespace Guillaumetissier\QrCode\Tests\Decoder\SymbolDetector;
 
 use Guillaumetissier\QrCode\Decoder\SymbolDetector\FinderPattern;
 use Guillaumetissier\QrCode\Decoder\SymbolDetector\GridSampler;
+use Guillaumetissier\QrCode\Decoder\SymbolDetector\Point;
 use Guillaumetissier\QrCode\Tests\Support\QrImageFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -23,9 +24,9 @@ class GridSamplerTest extends TestCase
 
         $sampled = GridSampler::create()->sample(
             $image,
-            new FinderPattern($near, $near, (float) $scale),
-            new FinderPattern($far, $near, (float) $scale),
-            new FinderPattern($near, $far, (float) $scale),
+            new FinderPattern(new Point($near, $near), (float) $scale),
+            new FinderPattern(new Point($far, $near), (float) $scale),
+            new FinderPattern(new Point($near, $far), (float) $scale),
             $size
         );
 
@@ -54,9 +55,9 @@ class GridSamplerTest extends TestCase
         // finder patterns far away from the image: nothing is dark
         $sampled = GridSampler::create()->sample(
             $image,
-            new FinderPattern(1000, 1000, 2.0),
-            new FinderPattern(1100, 1000, 2.0),
-            new FinderPattern(1000, 1100, 2.0),
+            new FinderPattern(new Point(1000, 1000), 2.0),
+            new FinderPattern(new Point(1100, 1000), 2.0),
+            new FinderPattern(new Point(1000, 1100), 2.0),
             21
         );
 
