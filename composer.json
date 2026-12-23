@@ -40,10 +40,7 @@
         "test": "vendor/bin/phpunit tests",
         "stan": "phpstan analyse src tests --level=max",
         "cs-check": "phpcs src tests --standard=PSR12",
-        "cs-fix": "phpcbf src tests --standard=PSR12"
-    },
-    "post-install-cmd": [
-        "cp -n scripts/pre-commit .git/hooks/pre-commit || true",
-        "chmod +x .git/hooks/pre-commit"
-    ]
+        "cs-fix": "phpcbf src tests --standard=PSR12",
+        "post-install-cmd": "@php scripts/install-git-hooks.php"
+    }
 }
