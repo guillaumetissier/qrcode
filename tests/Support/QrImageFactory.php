@@ -44,7 +44,7 @@ final class QrImageFactory
     ): GdImage {
         $size = $matrix->size();
         $side = ($size + 2 * $margin) * $scale;
-        $image = imagecreatetruecolor($side, $side);
+        $image = imagecreatetruecolor(max(1, $side), max(1, $side));
         if ($image === false) {
             throw new RuntimeException('Cannot create the image');
         }
@@ -91,7 +91,7 @@ final class QrImageFactory
         $square = [new Point(0.0, 0.0), new Point($side, 0.0), new Point($side, $side), new Point(0.0, $side)];
         $toModules = PerspectiveTransform::fromQuadrilaterals($corners, $square);
 
-        $image = imagecreatetruecolor($width, $height);
+        $image = imagecreatetruecolor(max(1, $width), max(1, $height));
         if ($image === false) {
             throw new RuntimeException('Cannot create the image');
         }

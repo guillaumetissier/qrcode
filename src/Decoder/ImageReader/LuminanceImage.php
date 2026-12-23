@@ -47,6 +47,9 @@ final class LuminanceImage
      */
     public function luminances(): array
     {
-        return array_values(unpack('C*', $this->bytes) ?: []);
+        /** @var array<int, int> $luminances */
+        $luminances = unpack('C*', $this->bytes) ?: [];
+
+        return array_values($luminances);
     }
 }

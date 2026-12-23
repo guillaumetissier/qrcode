@@ -84,8 +84,8 @@ class PerspectiveTransformTest extends TestCase
 
     public function testFitWithFourPointsIsExact(): void
     {
-        $from = array_values(self::quad(self::SQUARE));
-        $to = array_values(self::quad(self::TRAPEZOID));
+        $from = self::quad(self::SQUARE);
+        $to = self::quad(self::TRAPEZOID);
 
         $transform = PerspectiveTransform::fit($from, $to);
 
@@ -120,11 +120,9 @@ class PerspectiveTransformTest extends TestCase
     #[DataProvider('dataFitFailure')]
     public function testFitFailure(array $from, array $to): void
     {
-        $point = fn(array $xy): Point => new Point($xy[0], $xy[1]);
-
         $this->expectException(DecodingException::class);
 
-        PerspectiveTransform::fit(array_map($point, $from), array_map($point, $to));
+        PerspectiveTransform::fit(self::points($from), self::points($to));
     }
 
     /**
@@ -169,6 +167,20 @@ class PerspectiveTransformTest extends TestCase
             'just before it' => [-1.0 + 1e-12],
             'just beyond it' => [-1.0 - 1e-12],
         ];
+    }
+
+    /**
+     * @param list<array{int, int}> $coordinates
+     * @return list<Point>
+     */
+    private static function points(array $coordinates): array
+    {
+        $points = [];
+        foreach ($coordinates as [$x, $y]) {
+            $points[] = new Point($x, $y);
+        }
+
+        return $points;
     }
 
     /**

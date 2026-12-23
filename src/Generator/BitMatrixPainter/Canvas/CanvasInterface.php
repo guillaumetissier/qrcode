@@ -10,6 +10,11 @@ interface CanvasInterface
 {
     public function setOutputOptions(OutputOptionsInterface $outputOptions): CanvasInterface;
 
+    /**
+     * @param int<0, 255> $red
+     * @param int<0, 255> $green
+     * @param int<0, 255> $blue
+     */
     public function addColorToPalette(string $colorName, int $red, int $green, int $blue): self;
 
     /**

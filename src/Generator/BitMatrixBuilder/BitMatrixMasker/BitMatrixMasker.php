@@ -69,8 +69,7 @@ final class BitMatrixMasker implements BitMatrixMaskerInterface
         }
 
         $bestScore = null;
-        $bestMatrix = null;
-        $bestMask = null;
+        $best = null;
 
         foreach (Mask::all() as $mask) {
             $masker = $this->maskerFactory->createMasker($mask);
@@ -95,17 +94,16 @@ final class BitMatrixMasker implements BitMatrixMaskerInterface
             // if the new score is better (i.e. score is lower), keep that matrix
             if ($bestScore === null || $bestScore > $score) {
                 $bestScore = $score;
-                $bestMatrix = $maskedMatrix;
-                $bestMask = $mask;
+                $best = [$mask, $maskedMatrix];
             }
         }
 
-        if ($bestMask === null || $bestMatrix === null) {
+        if ($best === null) {
             throw MissingInfoException::wasNotComputed('best mask', self::class);
         }
 
-        $this->logger?->output("Best matrix was masked with mask {$bestMask->value}", ['class' => self::class]);
+        $this->logger?->output("Best matrix was masked with mask {$best[0]->value}", ['class' => self::class]);
 
-        return [$bestMask, $bestMatrix];
+        return $best;
     }
 }

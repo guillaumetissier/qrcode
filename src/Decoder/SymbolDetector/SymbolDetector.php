@@ -336,7 +336,7 @@ final class SymbolDetector
     }
 
     /**
-     * @param list<Point> $known module coordinates of the points of the transform that are known
+     * @param non-empty-list<Point> $known module coordinates of the points of the transform that are known
      * @return list<Point> the alignment patterns found near where $transform puts the one centered on $center
      */
     private function findAlignment(

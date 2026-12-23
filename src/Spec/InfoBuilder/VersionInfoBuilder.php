@@ -55,7 +55,7 @@ final class VersionInfoBuilder implements VersionInfoBuilderInterface
 
         $versionInfo = BitString::fromString(decbin($version->value))->pad(6);
 
-        $polynomial = new Polynomial($this->gf, $this->bitsConverter->fromBitString($versionInfo));
+        $polynomial = new Polynomial($this->gf, array_values($this->bitsConverter->fromBitString($versionInfo)));
         $polynomial->mul(new Polynomial($this->gf, [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
 
         $generatorPolynomial = new Polynomial($this->gf, self::GENERATOR_POLYNOMIAL);

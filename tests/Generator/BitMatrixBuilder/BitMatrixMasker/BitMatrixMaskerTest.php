@@ -69,7 +69,9 @@ final class BitMatrixMaskerTest extends TestCase
     public function testMaskSelectsBestMaskBasedOnLowestScore(): void
     {
         // Setup: mask 0 has score 100, mask 1 has score 50, mask 2 has score 75
+        /** @var array<int, BitMatrix> $maskedMatrices */
         $maskedMatrices = [];
+        /** @var array<int, MaskerInterface> $maskers */
         $maskers = [];
         foreach (Mask::all() as $mask) {
             $maskedMatrices[$mask->value] = BitMatrix::zeros(21);

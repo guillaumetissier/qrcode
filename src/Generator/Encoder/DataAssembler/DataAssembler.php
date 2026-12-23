@@ -40,7 +40,7 @@ final class DataAssembler implements DataAssemblerInterface
         $assembled = BitString::empty();
 
         // Interleave data
-        $maxDataCodewords = max(array_map(fn($block) => $block->data()->bitCount() / 8, $dataBlocks));
+        $maxDataCodewords = max(0, ...array_map(fn($block) => $block->data()->bitCount() / 8, $dataBlocks));
 
         for ($col = 0; $col < $maxDataCodewords; $col++) {
             foreach ($dataBlocks as $dataBlock) {
@@ -52,7 +52,7 @@ final class DataAssembler implements DataAssemblerInterface
         }
 
         // Interleave EC
-        $maxEcCodewords = max(array_map(fn($block) => $block->bitCount() / 8, $ecBlocks));
+        $maxEcCodewords = max(0, ...array_map(fn($block) => $block->bitCount() / 8, $ecBlocks));
 
         for ($col = 0; $col < $maxEcCodewords; $col++) {
             foreach ($ecBlocks as $ecBlock) {

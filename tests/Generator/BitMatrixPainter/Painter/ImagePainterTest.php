@@ -2,6 +2,7 @@
 
 namespace Guillaumetissier\QrCode\Tests\Generator\BitMatrixPainter\Painter;
 
+use ArrayObject;
 use Guillaumetissier\QrCode\Common\BitMatrix;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Canvas\CanvasInterface;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Painter\ImagePainter;
@@ -98,35 +99,10 @@ class ImagePainterTest extends TestCase
     {
         $matrix = BitMatrix::fromArray([[1, 0, 0], [0, 0, 0], [0, 0, 0]]);
 
-        $this->canvas
-            ->expects($this->exactly(2))
-            ->method('paintRectangle')
-            ->willReturnCallback(function ($color, $x1, $y1, $x2, $y2) {
-                static $callCount = 0;
-                $callCount++;
-
-                if ($callCount === 1) {
-                    // Background
-                    $this->assertEquals('white', $color);
-                    $this->assertEquals(0, $x1);
-                    $this->assertEquals(0, $y1);
-                    $this->assertEquals(30, $x2);
-                    $this->assertEquals(30, $y2);
-                } elseif ($callCount === 2) {
-                    // Black module
-                    $this->assertEquals('black', $color);
-                    $this->assertEquals(0, $x1);
-                    $this->assertEquals(0, $y1);
-                    $this->assertEquals(10, $x2);
-                    $this->assertEquals(10, $y2);
-                }
-
-                return true;
-            });
-
-        $this->painter
-            ->setCanvas($this->canvas)
-            ->paint($matrix);
+        $this->assertRectanglesPainted([
+            ['white', 0, 0, 30, 30], // background
+            ['black', 0, 0, 10, 10],
+        ], $matrix);
     }
 
     public function testPaintIgnoresWhiteModules(): void
@@ -148,32 +124,12 @@ class ImagePainterTest extends TestCase
         // dark modules at (0,0), (1,1) and (2,2)
         $matrix = BitMatrix::fromArray([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
 
-        $expectedCalls = [
-            ['white', 0, 0, 30, 30],    // Background
-            ['black', 0, 0, 10, 10],    // Module (0,0)
-            ['black', 10, 10, 20, 20],  // Module (1,1)
-            ['black', 20, 20, 30, 30],  // Module (2,2)
-        ];
-
-        $this->canvas
-            ->expects($this->exactly(4))
-            ->method('paintRectangle')
-            ->willReturnCallback(function ($color, $x1, $y1, $x2, $y2) use (&$expectedCalls) {
-                static $callIndex = 0;
-                $expected = $expectedCalls[$callIndex++];
-
-                $this->assertEquals($expected[0], $color);
-                $this->assertEquals($expected[1], $x1);
-                $this->assertEquals($expected[2], $y1);
-                $this->assertEquals($expected[3], $x2);
-                $this->assertEquals($expected[4], $y2);
-
-                return true;
-            });
-
-        $this->painter
-            ->setCanvas($this->canvas)
-            ->paint($matrix);
+        $this->assertRectanglesPainted([
+            ['white', 0, 0, 30, 30], // background
+            ['black', 0, 0, 10, 10],
+            ['black', 10, 10, 20, 20],
+            ['black', 20, 20, 30, 30],
+        ], $matrix);
     }
 
     public function testPaintWithCustomScaleCalculatesCorrectCoordinates(): void
@@ -181,54 +137,47 @@ class ImagePainterTest extends TestCase
         // dark modules in the first column
         $matrix = BitMatrix::fromArray([[1, 0], [1, 0]]);
 
-        $scale = 5;
-        $expectedCalls = [
-            ['white', 0, 0, 10, 10],   // Background (2*5)
-            ['black', 0, 0, 5, 5],     // Module (0,0) with scale 5
-            ['black', 0, 5, 5, 10],   // Module (0,1) with scale 5
-        ];
-
-        $this->canvas
-            ->expects($this->exactly(3))
-            ->method('paintRectangle')
-            ->willReturnCallback(function ($color, $x1, $y1, $x2, $y2) use (&$expectedCalls) {
-                static $callIndex = 0;
-                $expected = $expectedCalls[$callIndex++];
-                $this->assertEquals($expected[0], $color);
-                $this->assertEquals($expected[1], $x1);
-                $this->assertEquals($expected[2], $y1);
-                $this->assertEquals($expected[3], $x2);
-                $this->assertEquals($expected[4], $y2);
-
-                return true;
-            });
-
-        $this->painter
-            ->setCanvas($this->canvas)
-            ->setScale($scale)
-            ->paint($matrix);
+        $this->assertRectanglesPainted([
+            ['white', 0, 0, 10, 10], // background: 2 modules of 5 pixels
+            ['black', 0, 0, 5, 5],
+            ['black', 0, 5, 5, 10],
+        ], $matrix, 5);
     }
 
     public function testPaintHandlesLargeMatrix(): void
     {
-        $size = 100;
-        $checkerboard = [];
-        for ($row = 0; $row < $size; $row++) {
-            for ($col = 0; $col < $size; $col++) {
-                $checkerboard[$row][$col] = ($row + $col) % 2 === 0 ? 1 : 0;
-            }
-        }
-        $matrix = BitMatrix::fromArray($checkerboard);
+        $even = array_merge(...array_fill(0, 50, [1, 0]));
+        $odd = array_merge(...array_fill(0, 50, [0, 1]));
+        $checkerboard = array_merge(...array_fill(0, 50, [$even, $odd]));
 
-        $this->canvas->method('paintRectangle')->willReturn(true);
+        $this->canvas
+            ->expects($this->exactly(1 + 5000)) // background, and half of the 100 x 100 modules
+            ->method('paintRectangle')
+            ->willReturn(true);
 
-        // Should not throw any exceptions
         $this->painter
             ->setCanvas($this->canvas)
             ->setScale(1)
-            ->paint($matrix);
+            ->paint(BitMatrix::fromArray($checkerboard));
+    }
 
-        $this->assertTrue(true);
+    /**
+     * @param list<array{string, int, int, int, int}> $expected color and corners of each rectangle, in order
+     */
+    private function assertRectanglesPainted(array $expected, BitMatrix $matrix, int $scale = 10): void
+    {
+        $painted = new ArrayObject();
+        $this->canvas
+            ->method('paintRectangle')
+            ->willReturnCallback(function (string $color, int $x1, int $y1, int $x2, int $y2) use ($painted): bool {
+                $painted->append([$color, $x1, $y1, $x2, $y2]);
+
+                return true;
+            });
+
+        $this->painter->setCanvas($this->canvas)->setScale($scale)->paint($matrix);
+
+        $this->assertSame($expected, $painted->getArrayCopy());
     }
 
     public function testFluentInterfaceChaining(): void
