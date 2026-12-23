@@ -380,6 +380,7 @@ exceptions, and removes what 1.x deprecated:
 | `Generator\BitMatrixBuilder\FormatInfoBuilderInterface` | `Spec\InfoBuilder\FormatInfoBuilderInterface` |
 | `Generator\BitMatrixBuilder\VersionInfoBuilderInterface` | `Spec\InfoBuilder\VersionInfoBuilderInterface` |
 
+- The enums `Enums\Color`, `Direction`, `NumeralSystem` and `PowerOrder`, which nothing used, are removed.
 - `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Build a real one with
   `BitMatrix::fromArray()`, `zeros()` or `empty()`.
 - Three exceptions are renamed, like the others, with the `Exception` suffix: `Exception\DataTooVoluminous`,

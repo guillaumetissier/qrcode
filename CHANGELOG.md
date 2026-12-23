@@ -18,6 +18,7 @@ see "Upgrading from 1.x" in the README.
   `Generator\BitMatrixBuilder\InfoModules\Builder\FormatInfoBuilder` and `VersionInfoBuilder`,
   `Generator\BitMatrixBuilder\FormatInfoBuilderInterface` and `VersionInfoBuilderInterface`. Use
   `Spec\DataCodewordPositions\*` and `Spec\InfoBuilder\*`.
+- The enums `Enums\Color`, `Direction`, `NumeralSystem` and `PowerOrder`, which nothing used.
 
 ### Changed
 - The `with…()` methods are renamed `set…()`: they modify the object and return it, while `with…()` announces a modified
@@ -28,6 +29,8 @@ see "Upgrading from 1.x" in the README.
 - `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Internal classes `BitStringFormatter`,
   `BottomLeftVersionInfoPositions` and `HorizontalFormatInfoPositions` are `final` too, and `BaseCodewordBlocks`, which
   is only extended, is `abstract`. A test checks that every class of `src/` is `final` or `abstract`.
+- Internal: `BitString\BitStringAware` is renamed `BitStringInterface`, `BaseVersionSelector` `AbstractVersionSelector`
+  and `BaseCodewordBlocks` `AbstractCodewordBlocks`, like the other interfaces and abstract classes.
 
 ### Added
 - `Exception\QrCodeExceptionInterface`, implemented by every exception of the library: catch it to handle them all. A

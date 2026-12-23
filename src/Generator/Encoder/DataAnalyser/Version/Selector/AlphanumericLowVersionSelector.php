@@ -7,7 +7,7 @@ namespace Guillaumetissier\QrCode\Generator\Encoder\DataAnalyser\Version\Selecto
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 
-final class AlphanumericLowVersionSelector extends BaseVersionSelector
+final class AlphanumericLowVersionSelector extends AbstractVersionSelector
 {
     public function __construct(?IOLoggerInterface $logger = null)
     {

@@ -2,14 +2,14 @@
 
 namespace Guillaumetissier\QrCode\Tests\Spec\CodewordBlocks;
 
-use Guillaumetissier\QrCode\Spec\CodewordBlocks\BaseCodewordBlocks;
+use Guillaumetissier\QrCode\Spec\CodewordBlocks\AbstractCodewordBlocks;
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 use Guillaumetissier\QrCode\Tests\Logger\LoggerTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class CodewordBlocksTestCase extends LoggerTestCase
 {
-    protected BaseCodewordBlocks $codewordBlocks;
+    protected AbstractCodewordBlocks $codewordBlocks;
 
     protected static int $TotalNumberOfCodewords = 0;
 

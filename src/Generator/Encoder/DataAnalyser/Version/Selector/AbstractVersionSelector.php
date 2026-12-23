@@ -8,7 +8,7 @@ use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\DataTooVoluminousException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 
-abstract class BaseVersionSelector implements VersionSelectorInterface
+abstract class AbstractVersionSelector implements VersionSelectorInterface
 {
     /**
      * @var array<int, int> $capacityTable

@@ -2,7 +2,7 @@
 
 namespace Guillaumetissier\QrCode\BitString;
 
-interface PaddingInterface extends BitStringAware
+interface PaddingInterface extends BitStringInterface
 {
     public function setDataBitCount(int $dataBitCount): self;
 

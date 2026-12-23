@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Guillaumetissier\QrCode\Spec;
 
 use Guillaumetissier\BitString\BitStringImmutable;
-use Guillaumetissier\BitString\BitStringInterface;
-use Guillaumetissier\QrCode\BitString\BitStringAware;
+use Guillaumetissier\BitString\BitStringInterface as BaseBitStringInterface;
+use Guillaumetissier\QrCode\BitString\BitStringInterface;
 
-final class DarkModule implements BitStringAware
+final class DarkModule implements BitStringInterface
 {
     public static function create(): self
     {
@@ -23,7 +23,7 @@ final class DarkModule implements BitStringAware
     {
     }
 
-    public function bitString(): BitStringInterface
+    public function bitString(): BaseBitStringInterface
     {
         return BitStringImmutable::fromString('1');
     }
