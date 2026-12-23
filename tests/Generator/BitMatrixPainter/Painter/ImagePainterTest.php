@@ -5,7 +5,6 @@ namespace Guillaumetissier\QrCode\Tests\Generator\BitMatrixPainter\Painter;
 use Guillaumetissier\QrCode\Common\BitMatrix;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Canvas\CanvasInterface;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\Painter\ImagePainter;
-use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 use Guillaumetissier\QrCode\Exception\NoDataException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -50,8 +49,7 @@ class ImagePainterTest extends TestCase
 
     public function testPaintThrowsExceptionWhenCanvasNotSet(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(10);
+        $matrix = BitMatrix::zeros(10);
 
         $this->expectException(MissingInfoException::class);
 
@@ -60,8 +58,7 @@ class ImagePainterTest extends TestCase
 
     public function testPaintThrowsExceptionForEmptyMatrix(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(0);
+        $matrix = BitMatrix::fromArray([]);
 
         $this->expectException(NoDataException::class);
 
@@ -99,11 +96,7 @@ class ImagePainterTest extends TestCase
 
     public function testPaintDrawsSingleBlackModule(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(3);
-        $matrix->method('values')->willReturn((function () {
-            yield [Position::fromTopLeft(0, 0), true];
-        })());
+        $matrix = BitMatrix::fromArray([[1, 0, 0], [0, 0, 0], [0, 0, 0]]);
 
         $this->canvas
             ->expects($this->exactly(2))
@@ -138,12 +131,7 @@ class ImagePainterTest extends TestCase
 
     public function testPaintIgnoresWhiteModules(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(2);
-        $matrix->method('values')->willReturn((function () {
-            yield [Position::fromTopLeft(0, 0), false]; // White module - should not paint
-            yield [Position::fromTopLeft(0, 1), false]; // White module - should not paint
-        })());
+        $matrix = BitMatrix::zeros(2); // white modules only: nothing painted but the background
 
         $this->canvas
             ->expects($this->once()) // Only background
@@ -157,15 +145,8 @@ class ImagePainterTest extends TestCase
 
     public function testPaintDrawsMultipleBlackModules(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(3);
-        $matrix->method('values')->willReturn((function () {
-            yield [Position::fromTopLeft(0, 0), true];  // Black at (0,0)
-            yield [Position::fromTopLeft(0, 1), false]; // White at (0,1)
-            yield [Position::fromTopLeft(1, 0), false]; // White at (1,0)
-            yield [Position::fromTopLeft(1, 1), true];  // Black at (1,1)
-            yield [Position::fromTopLeft(2, 2), true];  // Black at (2,2)
-        })());
+        // dark modules at (0,0), (1,1) and (2,2)
+        $matrix = BitMatrix::fromArray([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
 
         $expectedCalls = [
             ['white', 0, 0, 30, 30],    // Background
@@ -197,12 +178,8 @@ class ImagePainterTest extends TestCase
 
     public function testPaintWithCustomScaleCalculatesCorrectCoordinates(): void
     {
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn(2);
-        $matrix->method('values')->willReturn((function () {
-            yield [Position::fromTopLeft(0, 0), true]; // White module - should not paint
-            yield [Position::fromTopLeft(0, 1), true]; // White module - should not paint
-        })());
+        // dark modules in the first column
+        $matrix = BitMatrix::fromArray([[1, 0], [1, 0]]);
 
         $scale = 5;
         $expectedCalls = [
@@ -235,15 +212,13 @@ class ImagePainterTest extends TestCase
     public function testPaintHandlesLargeMatrix(): void
     {
         $size = 100;
-        $matrix = $this->createMock(BitMatrix::class);
-        $matrix->method('size')->willReturn($size);
-        $matrix->method('values')->willReturn((function () use ($size) {
-            for ($row = 0; $row < $size; $row++) {
-                for ($col = 0; $col < $size; $col++) {
-                    yield [Position::fromTopLeft($row, $col), ($row + $col) % 2 === 0];
-                }
+        $checkerboard = [];
+        for ($row = 0; $row < $size; $row++) {
+            for ($col = 0; $col < $size; $col++) {
+                $checkerboard[$row][$col] = ($row + $col) % 2 === 0 ? 1 : 0;
             }
-        })());
+        }
+        $matrix = BitMatrix::fromArray($checkerboard);
 
         $this->canvas->method('paintRectangle')->willReturn(true);
 

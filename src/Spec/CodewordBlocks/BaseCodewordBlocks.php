@@ -7,7 +7,7 @@ namespace Guillaumetissier\QrCode\Spec\CodewordBlocks;
 use Guillaumetissier\QrCode\Common\ErrorCorrectionLevelDependentTrait;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 
-class BaseCodewordBlocks implements CodewordBlocksInterface
+abstract class BaseCodewordBlocks implements CodewordBlocksInterface
 {
     use ErrorCorrectionLevelDependentTrait;
 

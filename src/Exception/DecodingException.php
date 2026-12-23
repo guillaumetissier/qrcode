@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\QrCode\Exception;
 
-final class DecodingException extends \Exception
+final class DecodingException extends \Exception implements QrCodeExceptionInterface
 {
     private const MAX_PATH_LENGTH = 100;
 

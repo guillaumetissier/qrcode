@@ -33,7 +33,7 @@ final class BitMatrixMaskerTest extends TestCase
         $this->maskerFactory = $this->createMock(MaskerFactoryInterface::class);
         $this->penaltyScoreCalculatorFactory = $this->createMock(PenaltyScoreCalculatorGeneratorInterface::class);
         $this->logger = $this->createMock(IOLoggerInterface::class);
-        $this->matrix = $this->createMock(BitMatrix::class);
+        $this->matrix = BitMatrix::zeros(21);
         $this->functionPatternPositions = $this->createMock(NonDataPositionsInterface::class);
     }
 
@@ -72,7 +72,7 @@ final class BitMatrixMaskerTest extends TestCase
         $maskedMatrices = [];
         $maskers = [];
         foreach (Mask::all() as $mask) {
-            $maskedMatrices[$mask->value] = $this->createMock(BitMatrix::class);
+            $maskedMatrices[$mask->value] = BitMatrix::zeros(21);
             $maskers[$mask->value] = $this->createMockMasker($maskedMatrices[$mask->value]);
         }
 
@@ -114,7 +114,7 @@ final class BitMatrixMaskerTest extends TestCase
     public function testMaskCalculatesScoreFromMultipleCalculators(): void
     {
         // Setup: 3 calculators that return 10, 20, 30 for a total of 60
-        $maskedMatrix = $this->createMock(BitMatrix::class);
+        $maskedMatrix = BitMatrix::zeros(21);
         $masker = $this->createMockMasker($maskedMatrix);
 
         $this->maskerFactory
@@ -150,7 +150,7 @@ final class BitMatrixMaskerTest extends TestCase
 
     public function testMaskLogsInformationWhenLoggerProvided(): void
     {
-        $maskedMatrix = $this->createMock(BitMatrix::class);
+        $maskedMatrix = BitMatrix::zeros(21);
         $masker = $this->createMockMasker($maskedMatrix);
 
         $this->maskerFactory
@@ -184,7 +184,7 @@ final class BitMatrixMaskerTest extends TestCase
 
     public function testMaskWorksWithoutLogger(): void
     {
-        $maskedMatrix = $this->createMock(BitMatrix::class);
+        $maskedMatrix = BitMatrix::zeros(21);
         $masker = $this->createMockMasker($maskedMatrix);
 
         $this->maskerFactory
@@ -211,8 +211,8 @@ final class BitMatrixMaskerTest extends TestCase
 
     public function testMaskSelectsFirstMaskWhenAllScoresAreEqual(): void
     {
-        $maskedMatrix0 = $this->createMock(BitMatrix::class);
-        $maskedMatrix1 = $this->createMock(BitMatrix::class);
+        $maskedMatrix0 = BitMatrix::zeros(21);
+        $maskedMatrix1 = BitMatrix::zeros(21);
 
         $masker0 = $this->createMockMasker($maskedMatrix0);
         $masker1 = $this->createMockMasker($maskedMatrix1);
@@ -250,7 +250,7 @@ final class BitMatrixMaskerTest extends TestCase
     {
         $callCount = 0;
 
-        $maskedMatrix = $this->createMock(BitMatrix::class);
+        $maskedMatrix = BitMatrix::zeros(21);
         $maskerMock = $this->createMockMasker($maskedMatrix);
 
         $this->maskerFactory

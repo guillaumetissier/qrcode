@@ -7,17 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-23
+
+The API is that of 1.4, with the same requirements (PHP 8.2, Symfony Console 6.4); see "Upgrading from 1.x" in the
+README.
+
+### Removed
+- The deprecated aliases kept since 1.2.0 at the former place of the classes moved to `Spec\`:
+  `Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPositions` and its interface,
+  `Generator\BitMatrixBuilder\InfoModules\Builder\FormatInfoBuilder` and `VersionInfoBuilder`,
+  `Generator\BitMatrixBuilder\FormatInfoBuilderInterface` and `VersionInfoBuilderInterface`. Use
+  `Spec\DataCodewordPositions\*` and `Spec\InfoBuilder\*`.
+
 ### Changed
-- Dependabot no longer proposes the major versions of `symfony/console` and `phpunit/phpunit`, which require
-  PHP 8.4.
+- `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Internal classes `BitStringFormatter`,
+  `BottomLeftVersionInfoPositions` and `HorizontalFormatInfoPositions` are `final` too, and `BaseCodewordBlocks`, which
+  is only extended, is `abstract`. A test checks that every class of `src/` is `final` or `abstract`.
+- `SECURITY.md`: security fixes are released for 2.x only.
 
 ### Added
+- `Exception\QrCodeExceptionInterface`, implemented by every exception of the library: catch it to handle them all. A
+  test checks that every exception implements it.
 - Security: `SECURITY.md` (supported versions, private reporting through GitHub), Dependabot updates for the
   Composer dependencies and the GitHub Actions, and a `composer audit` step in CI. The actions are pinned to commit
   hashes.
 - Tests: `RoundTripTest` writes texts of every data mode to PNG and JPEG files (quality down to 30) at the four error
   correction levels, through the API and through the console commands, decodes them and checks that the same text
   comes back. It runs in CI with the other tests.
+- Dependabot does not propose the major versions of `symfony/console` and `phpunit/phpunit`, which require PHP 8.4.
 
 ## [1.4.1] - 2026-12-23
 

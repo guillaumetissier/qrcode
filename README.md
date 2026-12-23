@@ -342,14 +342,36 @@ public API:
 - `QrCodeGenerator` and `QrCodeDecoder`, and the `DecodedQrCode` result of the decoder
 - `Generator\Commands\Output\OutputOptions` and `Generator\BitMatrixPainter\File\FileType`
 - `Common\BitMatrix`, the input of the decoder
-- `Enums\*` and `Exception\*`
+- `Enums\*` and `Exception\*`: every exception implements `Exception\QrCodeExceptionInterface`
 - the `app:generate-qrcode` and `app:decode-qrcode` commands and their options
 
 Everything else (`Generator\Encoder`, `Generator\BitMatrixBuilder`, `Decoder\BitMatrixReader`, `Decoder\Decoder`,
 `Spec\*`, `BitString\*`…) is internal: it may change in a minor version, whether or not it is marked `@internal`.
 When an internal class moves, its former name is kept as a deprecated alias, when possible, until the next major
-version. For instance, the classes moved to `Spec\` in 1.2.0 (`DataCodewordPositions`, `FormatInfoBuilder`,
-`VersionInfoBuilder` and their interfaces) can still be used under their former name until 2.0.0.
+version.
+
+All classes are `final`, or `abstract` when other classes of the library extend them: extend none of them, and do not
+mock them in your tests (build a real `BitMatrix` with `BitMatrix::fromArray()` instead).
+
+## Upgrading from 1.x
+
+Version 2.0.0 keeps the API of 1.4 (same PHP, Symfony Console and PHPUnit requirements) and removes what 1.x
+deprecated:
+
+- The aliases kept at the former place of the classes moved to `Spec\` in 1.2.0 are removed. Use the new names:
+
+| Removed | Use instead |
+|---------|-------------|
+| `Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPositions` | `Spec\DataCodewordPositions\DataCodewordPositions` |
+| `Generator\BitMatrixBuilder\DataCodewordPlacer\DataCodewordPositionsInterface` | `Spec\DataCodewordPositions\DataCodewordPositionsInterface` |
+| `Generator\BitMatrixBuilder\InfoModules\Builder\FormatInfoBuilder` | `Spec\InfoBuilder\FormatInfoBuilder` |
+| `Generator\BitMatrixBuilder\InfoModules\Builder\VersionInfoBuilder` | `Spec\InfoBuilder\VersionInfoBuilder` |
+| `Generator\BitMatrixBuilder\FormatInfoBuilderInterface` | `Spec\InfoBuilder\FormatInfoBuilderInterface` |
+| `Generator\BitMatrixBuilder\VersionInfoBuilderInterface` | `Spec\InfoBuilder\VersionInfoBuilderInterface` |
+
+- `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Build a real one with
+  `BitMatrix::fromArray()`, `zeros()` or `empty()`.
+- New: `Exception\QrCodeExceptionInterface`, implemented by every exception of the library, to catch them all.
 
 ## Upgrading from 0.x
 

@@ -8,7 +8,7 @@ use Generator;
 use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 
-class HorizontalFormatInfoPositions extends AbstractInfoModulePositions
+final class HorizontalFormatInfoPositions extends AbstractInfoModulePositions
 {
     /**
      * Format information modules of row 8, in the order of the 15-bit format information string,

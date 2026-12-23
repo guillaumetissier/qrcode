@@ -2,12 +2,12 @@
 
 ## Supported versions
 
-Security fixes are released for the latest minor version only.
+Security fixes are released for the latest major version only.
 
 | Version | Supported |
 |---------|-----------|
-| 1.4.x   | Yes       |
-| < 1.4   | No        |
+| 2.x     | Yes       |
+| < 2.0   | No        |
 
 ## Reporting a vulnerability
 

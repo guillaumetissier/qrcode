@@ -9,7 +9,7 @@ use Guillaumetissier\QrCode\Common\Position;
 use Guillaumetissier\QrCode\Enums\Version;
 use Guillaumetissier\QrCode\Exception\MissingInfoException;
 
-class BottomLeftVersionInfoPositions extends AbstractInfoModulePositions
+final class BottomLeftVersionInfoPositions extends AbstractInfoModulePositions
 {
     /**
      * Version information block above the bottom-left finder pattern (3 rows x 6 columns), in the order of

@@ -6,7 +6,7 @@ namespace Guillaumetissier\QrCode\Exception;
 
 use Guillaumetissier\PathUtilities\Path;
 
-final class InvalidInput extends \Exception
+final class InvalidInput extends \Exception implements QrCodeExceptionInterface
 {
     public static function invalidPath(Path $path): self
     {

@@ -6,7 +6,7 @@ namespace Guillaumetissier\QrCode\Exception;
 
 use Guillaumetissier\QrCode\Common\Helper\ClassNameHelper;
 
-final class MissingInfoException extends \Exception
+final class MissingInfoException extends \Exception implements QrCodeExceptionInterface
 {
     public static function wasNotComputed(string $info, string $class): self
     {

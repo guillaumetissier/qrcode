@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\QrCode\Exception;
 
-final class ImageNotCreatedException extends \Exception
+final class ImageNotCreatedException extends \Exception implements QrCodeExceptionInterface
 {
     public function __construct()
     {
