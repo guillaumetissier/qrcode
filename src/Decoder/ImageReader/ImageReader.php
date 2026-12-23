@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guillaumetissier\QrCode\Decoder\ImageReader;
 
 use GdImage;
+use Generator;
 use Guillaumetissier\QrCode\Exception\DecodingException;
 use Guillaumetissier\QrCode\Logger\IOLoggerInterface;
 
@@ -37,11 +38,48 @@ final class ImageReader
      */
     public function read(string|GdImage $image): LuminanceImage
     {
-        $gdImage = $image instanceof GdImage ? $image : $this->load($image);
-        if (!imageistruecolor($gdImage)) {
-            $gdImage = $this->toTrueColor($gdImage);
-        }
+        return $this->luminanceImage($this->trueColorImage($image));
+    }
 
+    /**
+     * Reading a large image, and finding a symbol in it, take time: an image larger than $maxSide pixels is first
+     * read reduced to that size, which is enough for most symbols, then at its full size, for a small symbol in it.
+     *
+     * @param string|GdImage $image path of a PNG, JPEG, GIF, WebP or BMP file, or a GD image
+     * @return Generator<LuminanceImage> the image reduced if it is larger than $maxSide, then at its full size
+     * @throws DecodingException
+     */
+    public function readAtScales(string|GdImage $image, int $maxSide): Generator
+    {
+        $gdImage = $this->trueColorImage($image);
+        $width = imagesx($gdImage);
+        $height = imagesy($gdImage);
+        $scale = $maxSide / max($width, $height);
+        if ($scale < 1) {
+            $reducedWidth = max(1, (int) round($width * $scale));
+            $reducedHeight = max(1, (int) round($height * $scale));
+            $reduced = imagecreatetruecolor($reducedWidth, $reducedHeight);
+            imagealphablending($reduced, false);
+            imagesavealpha($reduced, true);
+            // resampling averages the pixels covered by each pixel of the reduced image: thin modules are kept
+            imagecopyresampled($reduced, $gdImage, 0, 0, 0, 0, $reducedWidth, $reducedHeight, $width, $height);
+            yield $this->luminanceImage($reduced);
+        }
+        yield $this->luminanceImage($gdImage);
+    }
+
+    /**
+     * @throws DecodingException
+     */
+    private function trueColorImage(string|GdImage $image): GdImage
+    {
+        $gdImage = $image instanceof GdImage ? $image : $this->load($image);
+
+        return imageistruecolor($gdImage) ? $gdImage : $this->toTrueColor($gdImage);
+    }
+
+    private function luminanceImage(GdImage $gdImage): LuminanceImage
+    {
         $width = imagesx($gdImage);
         $height = imagesy($gdImage);
         $bytes = '';
