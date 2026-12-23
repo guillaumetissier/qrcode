@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-23
+
+### Fixed
+- PNG, JPG and GIF output: dark modules were painted one pixel too wide and too high, overlapping the next light
+  module (11 + 9 pixels instead of 10 + 10 at scale 10). `Image::paintRectangle()` now excludes its second corner,
+  like the PDF canvas.
+
 ### Changed
 - Internal: `FinderPatternFinder` scans the pixels in an internal `ScanDirection` enum (right, left, down, up)
   instead of `$dx`/`$dy` integers and a step sign. Behaviour unchanged.
