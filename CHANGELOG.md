@@ -29,8 +29,9 @@ see "Upgrading from 1.x" in the README.
 - `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Internal classes `BitStringFormatter`,
   `BottomLeftVersionInfoPositions` and `HorizontalFormatInfoPositions` are `final` too, and `BaseCodewordBlocks`, which
   is only extended, is `abstract`. A test checks that every class of `src/` is `final` or `abstract`.
-- Internal: `BitString\BitStringAware` is renamed `BitStringInterface`, `BaseVersionSelector` `AbstractVersionSelector`
-  and `BaseCodewordBlocks` `AbstractCodewordBlocks`, like the other interfaces and abstract classes.
+- Internal: `BitString\BitStringAware` is renamed `BitStringAwareInterface`, `BaseVersionSelector`
+  `AbstractVersionSelector` and `BaseCodewordBlocks` `AbstractCodewordBlocks`, like the other interfaces and abstract
+  classes.
 
 ### Added
 - `Exception\QrCodeExceptionInterface`, implemented by every exception of the library: catch it to handle them all. A

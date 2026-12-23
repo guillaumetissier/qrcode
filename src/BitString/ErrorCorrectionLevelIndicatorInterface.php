@@ -6,7 +6,7 @@ namespace Guillaumetissier\QrCode\BitString;
 
 use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 
-interface ErrorCorrectionLevelIndicatorInterface extends BitStringInterface
+interface ErrorCorrectionLevelIndicatorInterface extends BitStringAwareInterface
 {
     public function setErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
 }

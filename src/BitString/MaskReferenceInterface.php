@@ -6,7 +6,7 @@ namespace Guillaumetissier\QrCode\BitString;
 
 use Guillaumetissier\QrCode\Enums\Mask;
 
-interface MaskReferenceInterface extends BitStringInterface
+interface MaskReferenceInterface extends BitStringAwareInterface
 {
     public function setMask(Mask $mask): self;
 }

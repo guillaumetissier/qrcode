@@ -6,7 +6,7 @@ namespace Guillaumetissier\QrCode\BitString;
 
 use Guillaumetissier\QrCode\Enums\Mode;
 
-interface ModeIndicatorInterface extends BitStringInterface
+interface ModeIndicatorInterface extends BitStringAwareInterface
 {
     public function setMode(Mode $mode): self;
 }
