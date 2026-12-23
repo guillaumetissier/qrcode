@@ -38,6 +38,9 @@ QrCodeGenerator::create()
 
 ### With a Logger (PSR-3)
 
+Any PSR-3 logger works. Monolog, used below, is not a dependency of this library: install it with
+`composer require monolog/monolog`.
+
 ```php
 use Guillaumetissier\QrCode\QrCodeGenerator;
 use Monolog\Logger;
