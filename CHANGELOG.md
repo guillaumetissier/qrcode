@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Dependabot no longer proposes the major versions of `symfony/console` and `phpunit/phpunit`, which require
+  PHP 8.4.
+
 ### Added
 - Security: `SECURITY.md` (supported versions, private reporting through GitHub), Dependabot updates for the
   Composer dependencies and the GitHub Actions, and a `composer audit` step in CI. The actions are pinned to commit
