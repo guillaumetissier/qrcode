@@ -5,36 +5,48 @@ declare(strict_types=1);
 namespace Guillaumetissier\QrCode\Decoder\SymbolDetector;
 
 /**
- * Direction in which the pixels of an image are scanned, one pixel at a time.
+ * Direction in which the pixels of an image are scanned, one pixel at a time. The y axis of an image points down.
  *
  * @internal
  */
 enum ScanDirection
 {
-    /** From left to right, along a row of pixels */
-    case ALONG_ROW;
-    /** From top to bottom, along a column of pixels */
-    case ALONG_COLUMN;
+    case RIGHT;
+    case LEFT;
+    case DOWN;
+    case UP;
 
     /**
-     * @return int change of the abscissa for one step forward
+     * @return int change of the abscissa for one step
      */
     public function dx(): int
     {
         return match ($this) {
-            self::ALONG_ROW => 1,
-            self::ALONG_COLUMN => 0,
+            self::RIGHT => 1,
+            self::LEFT => -1,
+            self::DOWN, self::UP => 0,
         };
     }
 
     /**
-     * @return int change of the ordinate for one step forward
+     * @return int change of the ordinate for one step
      */
     public function dy(): int
     {
         return match ($this) {
-            self::ALONG_ROW => 0,
-            self::ALONG_COLUMN => 1,
+            self::RIGHT, self::LEFT => 0,
+            self::DOWN => 1,
+            self::UP => -1,
+        };
+    }
+
+    public function opposite(): self
+    {
+        return match ($this) {
+            self::RIGHT => self::LEFT,
+            self::LEFT => self::RIGHT,
+            self::DOWN => self::UP,
+            self::UP => self::DOWN,
         };
     }
 
@@ -44,8 +56,8 @@ enum ScanDirection
     public function coordinate(int $x, int $y): int
     {
         return match ($this) {
-            self::ALONG_ROW => $x,
-            self::ALONG_COLUMN => $y,
+            self::RIGHT, self::LEFT => $x,
+            self::DOWN, self::UP => $y,
         };
     }
 }

@@ -23,8 +23,32 @@ class ScanDirectionTest extends TestCase
     public static function dataStep(): array
     {
         return [
-            'along a row' => [ScanDirection::ALONG_ROW, 1, 0],
-            'along a column' => [ScanDirection::ALONG_COLUMN, 0, 1],
+            'right' => [ScanDirection::RIGHT, 1, 0],
+            'left' => [ScanDirection::LEFT, -1, 0],
+            'down: the y axis of an image points down' => [ScanDirection::DOWN, 0, 1],
+            'up' => [ScanDirection::UP, 0, -1],
+        ];
+    }
+
+    #[DataProvider('dataOpposite')]
+    public function testOpposite(ScanDirection $direction, ScanDirection $expected): void
+    {
+        $this->assertSame($expected, $direction->opposite());
+        $this->assertSame($direction, $direction->opposite()->opposite());
+        $this->assertSame(-$direction->dx(), $direction->opposite()->dx());
+        $this->assertSame(-$direction->dy(), $direction->opposite()->dy());
+    }
+
+    /**
+     * @return array<string, array{ScanDirection, ScanDirection}>
+     */
+    public static function dataOpposite(): array
+    {
+        return [
+            'right' => [ScanDirection::RIGHT, ScanDirection::LEFT],
+            'left' => [ScanDirection::LEFT, ScanDirection::RIGHT],
+            'down' => [ScanDirection::DOWN, ScanDirection::UP],
+            'up' => [ScanDirection::UP, ScanDirection::DOWN],
         ];
     }
 
@@ -40,8 +64,10 @@ class ScanDirectionTest extends TestCase
     public static function dataCoordinate(): array
     {
         return [
-            'along a row: the abscissa' => [ScanDirection::ALONG_ROW, 12, 34, 12],
-            'along a column: the ordinate' => [ScanDirection::ALONG_COLUMN, 12, 34, 34],
+            'right: the abscissa' => [ScanDirection::RIGHT, 12, 34, 12],
+            'left: the abscissa' => [ScanDirection::LEFT, 12, 34, 12],
+            'down: the ordinate' => [ScanDirection::DOWN, 12, 34, 34],
+            'up: the ordinate' => [ScanDirection::UP, 12, 34, 34],
         ];
     }
 }

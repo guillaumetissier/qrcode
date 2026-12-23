@@ -26,8 +26,6 @@ final class FinderPatternFinder
     private const MAX_MODULE_SIZE_ERROR = 0.5;
     /** Smallest distance between two finder pattern centers, in modules (version 1) */
     private const MIN_DISTANCE = 14;
-    private const FORWARD = 1;
-    private const BACKWARD = -1;
 
     public static function create(?IOLoggerInterface $logger = null): self
     {
@@ -100,13 +98,13 @@ final class FinderPatternFinder
      */
     private function crossCheck(BinaryImage $image, float $x, int $y, int $horizontalTotal): ?array
     {
-        $vertical = $this->runsThrough($image, (int) $x, $y, ScanDirection::ALONG_COLUMN, $horizontalTotal);
+        $vertical = $this->runsThrough($image, (int) $x, $y, ScanDirection::DOWN, $horizontalTotal);
         if ($vertical === null) {
             return null;
         }
         [$centerY, $verticalTotal] = $vertical;
 
-        $horizontal = $this->runsThrough($image, (int) $x, (int) $centerY, ScanDirection::ALONG_ROW, $horizontalTotal);
+        $horizontal = $this->runsThrough($image, (int) $x, (int) $centerY, ScanDirection::RIGHT, $horizontalTotal);
         if ($horizontal === null) {
             return null;
         }
@@ -119,8 +117,8 @@ final class FinderPatternFinder
      * Measures the five runs through ($x, $y) along $direction, the center run being dark.
      *
      * @param int $expectedTotal length of the five runs in the other direction
-     * @return array{float, int}|null center of the dark center run along the direction, and length of the five
-     *     runs, null if they do not have the ratio of a finder pattern
+     * @return array{float, int}|null coordinate of the center of the dark center run along the direction, and
+     *     length of the five runs, null if they do not have the ratio of a finder pattern
      */
     private function runsThrough(
         BinaryImage $image,
@@ -133,8 +131,8 @@ final class FinderPatternFinder
             return null;
         }
         $maxRun = $expectedTotal;
-        $before = $this->runLengths($image, $x, $y, $direction, self::BACKWARD, $maxRun);
-        $after = $this->runLengths($image, $x, $y, $direction, self::FORWARD, $maxRun);
+        $before = $this->runLengths($image, $x, $y, $direction->opposite(), $maxRun);
+        $after = $this->runLengths($image, $x, $y, $direction, $maxRun);
         if ($before === null || $after === null) {
             return null;
         }
@@ -145,14 +143,15 @@ final class FinderPatternFinder
             return null;
         }
 
-        // first pixel of the center run, along the direction
-        $centerStart = $direction->coordinate($x, $y) - $before[0] + 1;
+        // the center run covers before[0] - 1 pixels before ($x, $y) and after[0] - 1 pixels after it: its center is
+        // half their difference away from the center of the pixel ($x, $y), in either direction
+        $step = $direction->dx() + $direction->dy();
+        $center = $direction->coordinate($x, $y) + 0.5 + $step * ($after[0] - $before[0]) / 2;
 
-        return [$centerStart + $counts[2] / 2, $total];
+        return [$center, $total];
     }
 
     /**
-     * @param int $step self::FORWARD along $direction, self::BACKWARD against it
      * @return array{int, int, int}|null lengths of the dark, light and dark runs from ($x, $y), the first one
      *     including ($x, $y); null if a run is longer than $maxRun
      */
@@ -161,11 +160,10 @@ final class FinderPatternFinder
         int $x,
         int $y,
         ScanDirection $direction,
-        int $step,
         int $maxRun
     ): ?array {
-        $dx = $step * $direction->dx();
-        $dy = $step * $direction->dy();
+        $dx = $direction->dx();
+        $dy = $direction->dy();
         $lengths = [0, 0, 0];
         $maxLength = max($image->width(), $image->height());
         foreach ([true, false, true] as $index => $dark) {

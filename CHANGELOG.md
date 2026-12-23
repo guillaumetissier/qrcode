@@ -8,8 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Internal: `FinderPatternFinder` scans the pixels along an internal `ScanDirection` enum instead of `$dx`/`$dy`
-  integers. Behaviour unchanged.
+- Internal: `FinderPatternFinder` scans the pixels in an internal `ScanDirection` enum (right, left, down, up)
+  instead of `$dx`/`$dy` integers and a step sign. Behaviour unchanged.
 
 ## [1.3.0] - 2026-12-23
 
