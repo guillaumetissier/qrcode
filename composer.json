@@ -1,6 +1,6 @@
 {
     "name": "guillaumetissier/qrcode",
-    "description": "Qr Code Generator for numeric, alphanumeric and byte data",
+    "description": "QR code generator and decoder for numeric, alphanumeric and byte data",
     "license": "MIT",
     "authors": [
         {

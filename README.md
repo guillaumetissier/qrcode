@@ -1,12 +1,12 @@
-# QR Code Generator
+# QR Code Generator and Decoder
 
-A pure PHP library for generating QR codes, supporting multiple output formats (PNG, JPG, GIF, PDF) and console rendering. Built from scratch following the QR code specification.
+A pure PHP library for generating and decoding QR codes. It generates them in multiple output formats (PNG, JPG, GIF, PDF) and console rendering, and decodes clean images (PNG, JPEG, GIF, WebP, BMP) or matrices of modules. Built from scratch following the QR code specification.
 _**Note**: "QR Code" is registered trademark of **[DENSO WAVE INCORPORATED](https://www.qrcode.com/en/)**._
 
 ## Requirements
 
 - PHP 8.2+
-- GD extension (for image output)
+- GD extension (for image output and image decoding)
 - [Symfony Console](https://symfony.com/doc/current/components/console.html) (for CLI usage)
 
 ## Installation
@@ -87,14 +87,13 @@ is included and the colors are forced to black on white (ANSI codes), whatever t
 
 ### Decoding
 
-`QrCodeDecoder` reads a QR code back from the matrix of its modules (a `BitMatrix`, dark module = 1, with or without
-its quiet zone). Decoding from an image comes in a next version.
+`QrCodeDecoder` reads a QR code back from an image file or a `GdImage`, or from the matrix of its modules.
 
 ```php
 use Guillaumetissier\QrCode\QrCodeDecoder;
 
 $decoded = QrCodeDecoder::create()
-    ->withBitMatrix($bitMatrix)
+    ->withImage('qrcode.png') // or a GdImage, e.g. imagecreatefrompng('qrcode.png')
     ->decode();
 
 $decoded->text();                  // the text, in UTF-8
@@ -104,11 +103,29 @@ $decoded->mask();                  // Mask::MASK2
 $decoded->numCorrectedCodewords(); // codewords fixed by the error correction
 ```
 
+Images in PNG, JPEG, GIF, WebP or BMP are supported when they are clean: generated or flat scanned QR codes, anywhere
+in a larger image, in any colours with enough contrast, light on dark (inverted) included, with any module size, even
+after resizing, from 2 pixels per module. They may be rotated by any angle in the image plane; a rotated QR code is
+read reliably from 3 pixels per module with its quiet zone, from 4 pixels without. Transparent backgrounds are
+composed on white. Photos with perspective, blur, uneven lighting or noise are not supported yet.
+
+A `BitMatrix` (dark module = 1, with or without its quiet zone) can be given instead of an image:
+
+```php
+$decoded = QrCodeDecoder::create()
+    ->withBitMatrix($bitMatrix)
+    ->decode();
+```
+
+`withImage()` and `withBitMatrix()` replace each other: the last call wins.
+
 The format and version information are read from either of their two copies, with up to 3 errors each, and each
 block is corrected with Reed-Solomon. Numeric, alphanumeric and byte segments are supported, with the ECIs
 ISO/IEC 8859-1, UTF-8 and US-ASCII; bytes without ECI are read as UTF-8 when they are valid UTF-8, else as
-ISO/IEC 8859-1. Kanji, structured append and FNC1 are not supported yet. A symbol that cannot be decoded throws a
-`DecodingException`.
+ISO/IEC 8859-1. Kanji, structured append and FNC1 are not supported yet.
+
+`decode()` throws a `DecodingException` when no QR code is found, when the image cannot be read or when a symbol
+cannot be decoded. It throws a `MissingInfoException` when neither an image nor a `BitMatrix` was given.
 
 ### CLI
 
@@ -124,6 +141,9 @@ php console.php app:generate-qrcode \
     --scale=10 \
     --quality=80 \
     --log=warning
+
+# Decode the QR code of an image and print its text
+php console.php app:decode-qrcode --in="qrcode.png"
 ```
 
 #### CLI Options
@@ -135,6 +155,13 @@ php console.php app:generate-qrcode \
 | `--ecl` | `-E` | Error correction level: `L`, `M`, `Q`, `H` | `M` |
 | `--scale` | `-S` | Scale factor for the image (1–20) | `10` |
 | `--quality` | `-Q` | Image quality for JPG (1–100) | `80` |
+| `--log` | `-L` | PSR-3 log level | `warning` |
+
+#### Decoding CLI Options
+
+| Option | Shortcut | Description | Default |
+|--------|----------|-------------|---------|
+| `--in` | `-I` | Image of the QR code to decode (PNG, JPEG, GIF, WebP or BMP) (**required**) | — |
 | `--log` | `-L` | PSR-3 log level | `warning` |
 
 ## Configuration
@@ -216,6 +243,43 @@ Data (string)
 └─────────────────────────────────┘
 ```
 
+The decoding pipeline runs the other way, from an image to the text:
+
+```
+Image (file path or GdImage)
+    │
+    ▼
+┌─────────────────────────────────┐
+│  ImageReader                    │
+│  - Image read with GD           │
+│  - Grayscale conversion         │
+└────────────────┬────────────────┘
+                 │ LuminanceImage
+                 ▼
+┌─────────────────────────────────┐
+│  Binarizer                      │
+│  - Global Otsu threshold        │
+└────────────────┬────────────────┘
+                 │ BinaryImage
+                 ▼
+┌─────────────────────────────────┐
+│  SymbolDetector                 │
+│  - Finder patterns (1:1:3:1:1)  │
+│  - Orientation and symbol size  │
+│  - Grid sampling (affine)       │
+│  - Retry with inverted colours  │
+└────────────────┬────────────────┘
+                 │ BitMatrix
+                 ▼
+┌─────────────────────────────────┐
+│  BitMatrixReader, Decoder       │
+│  - Format/Version info          │
+│  - Unmasking, codewords         │
+│  - Reed-Solomon correction      │
+│  - Segments decoding            │
+└─────────────────────────────────┘
+```
+
 ### Source layout
 
 ```
@@ -223,8 +287,10 @@ src/
   QrCodeGenerator.php   entry point of the generator
   QrCodeDecoder.php     entry point of the decoder
   Generator/            Encoder, BitMatrixBuilder, BitMatrixPainter, Commands (CLI and OutputOptions)
-  Decoder/              BitMatrixReader (version, format information, unmasking, codewords) and
-                        Decoder (deinterleaving, Reed-Solomon correction, segments decoding)
+  Decoder/              ImageReader (GD, grayscale), Binarizer (Otsu), SymbolDetector (finder patterns,
+                        orientation, grid sampling), BitMatrixReader (version, format information, unmasking,
+                        codewords), Decoder (deinterleaving, Reed-Solomon correction, segments decoding),
+                        Commands (CLI)
   Spec/                 what ISO/IEC 18004 defines, shared by generation and decoding:
                         codeword blocks, data codeword counts, function pattern and information
                         module positions, non-data positions, data codeword positions, format and
@@ -245,7 +311,7 @@ public API:
 - `Generator\Commands\Output\OutputOptions` and `Generator\BitMatrixPainter\File\FileType`
 - `Common\BitMatrix`, the input of the decoder
 - `Enums\*` and `Exception\*`
-- the `app:generate-qrcode` command and its options
+- the `app:generate-qrcode` and `app:decode-qrcode` commands and their options
 
 Everything else (`Generator\Encoder`, `Generator\BitMatrixBuilder`, `Decoder\BitMatrixReader`, `Decoder\Decoder`,
 `Spec\*`, `BitString\*`…) is internal: it may change in a minor version, whether or not it is marked `@internal`.
