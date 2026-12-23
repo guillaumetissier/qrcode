@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Security: `SECURITY.md` (supported versions, private reporting through GitHub), Dependabot updates for the
   Composer dependencies and the GitHub Actions, and a `composer audit` step in CI. The actions are pinned to commit
   hashes.
+- Tests: `RoundTripTest` writes texts of every data mode to PNG and JPEG files (quality down to 30) at the four error
+  correction levels, through the API and through the console commands, decodes them and checks that the same text
+  comes back. It runs in CI with the other tests.
 
 ## [1.4.1] - 2026-12-23
 
