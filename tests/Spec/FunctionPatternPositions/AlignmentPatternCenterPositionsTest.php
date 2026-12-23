@@ -29,7 +29,7 @@ final class AlignmentPatternCenterPositionsTest extends TestCase
     #[DataProvider('dataPositions')]
     public function testGetPositions(Version $version, array $expectedPositions): void
     {
-        $positions = $this->positions->withVersion($version)->positions();
+        $positions = $this->positions->setVersion($version)->positions();
 
         $this->assertEquals($expectedPositions, iterator_to_array($positions, false));
     }

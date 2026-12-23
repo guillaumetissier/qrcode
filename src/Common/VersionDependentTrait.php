@@ -11,7 +11,7 @@ trait VersionDependentTrait
 {
     private ?Version $version = null;
 
-    public function withVersion(Version $version): self
+    public function setVersion(Version $version): self
     {
         $this->version = $version;
 

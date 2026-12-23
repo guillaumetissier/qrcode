@@ -8,7 +8,7 @@ use Guillaumetissier\QrCode\Enums\Version;
 
 interface DataCodewordsCounterInterface
 {
-    public function withVersion(?Version $version): self;
+    public function setVersion(?Version $version): self;
 
     public function count(): int;
 }

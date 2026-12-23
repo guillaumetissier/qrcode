@@ -10,7 +10,7 @@ use Guillaumetissier\QrCode\Spec\NonDataPositionsInterface;
 
 interface DataCodewordPlacerInterface
 {
-    public function withData(BitStringInterface $data): self;
+    public function setData(BitStringInterface $data): self;
 
     public function place(BitMatrix $matrix, NonDataPositionsInterface $functionPatternPositions): void;
 }

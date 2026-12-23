@@ -57,7 +57,7 @@ final class FormatInfoBuilder implements FormatInfoBuilderInterface
     ) {
     }
 
-    public function withMask(Mask $mask): self
+    public function setMask(Mask $mask): self
     {
         $this->mask = $mask;
 
@@ -83,11 +83,11 @@ final class FormatInfoBuilder implements FormatInfoBuilderInterface
         $formatInformation = BitString::empty();
 
         $formatInformation->append($this->errorCorrectionLevelIndicator
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
             ->bitString());
 
         $formatInformation->append($this->maskReference
-            ->withMask($this->mask)
+            ->setMask($this->mask)
             ->bitString());
 
         // create corresponding polynomial in GF(2) from bitString

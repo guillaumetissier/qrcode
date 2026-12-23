@@ -31,8 +31,8 @@ final class FormatInfoBuilderTest extends TestCase
         $this->assertEquals(
             $expected,
             $this->builder
-                ->withErrorCorrectionLevel($errorCorrectionLevel)
-                ->withMask($mask)
+                ->setErrorCorrectionLevel($errorCorrectionLevel)
+                ->setMask($mask)
                 ->build()
         );
     }

@@ -16,7 +16,7 @@ final class TopRightVersionInfoPositionsTest extends TestCase
     #[DataProvider('dataPositions')]
     public function testPositions(Version $version, array $expectedPositions): void
     {
-        $positions = (new TopRightVersionInfoPositions())->withVersion($version)->positions();
+        $positions = (new TopRightVersionInfoPositions())->setVersion($version)->positions();
 
         $this->assertEquals($expectedPositions, iterator_to_array($positions, false));
     }

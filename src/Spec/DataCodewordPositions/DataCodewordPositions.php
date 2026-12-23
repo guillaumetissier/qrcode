@@ -25,7 +25,7 @@ final class DataCodewordPositions implements DataCodewordPositionsInterface
     {
     }
 
-    public function withSize(int $size): self
+    public function setSize(int $size): self
     {
         $this->size = $size;
 

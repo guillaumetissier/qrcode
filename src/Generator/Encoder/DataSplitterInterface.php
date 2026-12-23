@@ -11,9 +11,9 @@ use Guillaumetissier\QrCode\Enums\Version;
 
 interface DataSplitterInterface
 {
-    public function withVersion(Version $version): self;
+    public function setVersion(Version $version): self;
 
-    public function withErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
+    public function setErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
 
     /**
      * @param BitStringInterface $dataCodewords

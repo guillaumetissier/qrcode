@@ -50,7 +50,7 @@ final class NonDataPositions implements NonDataPositionsInterface
         foreach (FunctionPatternType::all() as $patternType) {
             $positions = $patternPositionsFactory
                 ->createPatternPositions($patternType)
-                ->withVersion($version)
+                ->setVersion($version)
                 ->positions();
             $halfWidth = match ($patternType) {
                 FunctionPatternType::POSITION_DETECTION_PATTERNS => self::FINDER_PATTERN_HALF_WIDTH,

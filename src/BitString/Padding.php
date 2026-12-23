@@ -27,14 +27,14 @@ final class Padding implements PaddingInterface
     {
     }
 
-    public function withDataBitCount(int $dataBitCount): self
+    public function setDataBitCount(int $dataBitCount): self
     {
         $this->dataBitCount = $dataBitCount;
 
         return $this;
     }
 
-    public function withTotalCodewords(int $totalCodewords): self
+    public function setTotalCodewords(int $totalCodewords): self
     {
         $this->totalCodewords = $totalCodewords;
 

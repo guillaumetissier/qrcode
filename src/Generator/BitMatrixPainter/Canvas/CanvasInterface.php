@@ -8,7 +8,7 @@ use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptionsInterface;
 
 interface CanvasInterface
 {
-    public function withOutputOptions(OutputOptionsInterface $outputOptions): CanvasInterface;
+    public function setOutputOptions(OutputOptionsInterface $outputOptions): CanvasInterface;
 
     public function addColorToPalette(string $colorName, int $red, int $green, int $blue): self;
 

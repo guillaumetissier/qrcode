@@ -21,30 +21,30 @@ class ImagePainterTest extends TestCase
         $this->painter = new ImagePainter();
     }
 
-    public function testWithCanvasReturnsFluentInterface(): void
+    public function testSetCanvasReturnsFluentInterface(): void
     {
-        $this->assertSame($this->painter, $this->painter->withCanvas($this->canvas));
+        $this->assertSame($this->painter, $this->painter->setCanvas($this->canvas));
     }
 
-    public function testWithScaleReturnsFluentInterface(): void
+    public function testSetScaleReturnsFluentInterface(): void
     {
-        $this->assertSame($this->painter, $this->painter->withScale(5));
+        $this->assertSame($this->painter, $this->painter->setScale(5));
     }
 
-    public function testWithScaleThrowsExceptionForZero(): void
+    public function testSetScaleThrowsExceptionForZero(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Scale must be a positive integer');
 
-        $this->painter->withScale(0);
+        $this->painter->setScale(0);
     }
 
-    public function testWithScaleThrowsExceptionForNegative(): void
+    public function testSetScaleThrowsExceptionForNegative(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Scale must be a positive integer');
 
-        $this->painter->withScale(-5);
+        $this->painter->setScale(-5);
     }
 
     public function testPaintThrowsExceptionWhenCanvasNotSet(): void
@@ -62,7 +62,7 @@ class ImagePainterTest extends TestCase
 
         $this->expectException(NoDataException::class);
 
-        $this->painter->withCanvas($this->canvas)->paint($matrix);
+        $this->painter->setCanvas($this->canvas)->paint($matrix);
     }
 
     public function testPaintDrawsBackgroundRectangle(): void
@@ -75,7 +75,7 @@ class ImagePainterTest extends TestCase
             ->with('white', 0, 0, 50, 50); // 5 * 10 (default scale)
 
         $this->painter
-            ->withCanvas($this->canvas)
+            ->setCanvas($this->canvas)
             ->paint($matrix);
     }
 
@@ -89,8 +89,8 @@ class ImagePainterTest extends TestCase
             ->with('white', 0, 0, 100, 100); // 5 * 20 (custom scale)
 
         $this->painter
-            ->withCanvas($this->canvas)
-            ->withScale(20)
+            ->setCanvas($this->canvas)
+            ->setScale(20)
             ->paint($matrix);
     }
 
@@ -125,7 +125,7 @@ class ImagePainterTest extends TestCase
             });
 
         $this->painter
-            ->withCanvas($this->canvas)
+            ->setCanvas($this->canvas)
             ->paint($matrix);
     }
 
@@ -139,7 +139,7 @@ class ImagePainterTest extends TestCase
             ->with('white', 0, 0, 20, 20);
 
         $this->painter
-            ->withCanvas($this->canvas)
+            ->setCanvas($this->canvas)
             ->paint($matrix);
     }
 
@@ -172,7 +172,7 @@ class ImagePainterTest extends TestCase
             });
 
         $this->painter
-            ->withCanvas($this->canvas)
+            ->setCanvas($this->canvas)
             ->paint($matrix);
     }
 
@@ -204,8 +204,8 @@ class ImagePainterTest extends TestCase
             });
 
         $this->painter
-            ->withCanvas($this->canvas)
-            ->withScale($scale)
+            ->setCanvas($this->canvas)
+            ->setScale($scale)
             ->paint($matrix);
     }
 
@@ -224,8 +224,8 @@ class ImagePainterTest extends TestCase
 
         // Should not throw any exceptions
         $this->painter
-            ->withCanvas($this->canvas)
-            ->withScale(1)
+            ->setCanvas($this->canvas)
+            ->setScale(1)
             ->paint($matrix);
 
         $this->assertTrue(true);
@@ -235,7 +235,7 @@ class ImagePainterTest extends TestCase
     {
         $this->assertSame(
             $this->painter,
-            $this->painter->withCanvas($this->canvas)->withScale(7)
+            $this->painter->setCanvas($this->canvas)->setScale(7)
         );
     }
 }

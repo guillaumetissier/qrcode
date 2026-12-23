@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0] - 2026-12-23
 
-The API is that of 1.4, with the same requirements (PHP 8.2, Symfony Console 6.4); see "Upgrading from 1.x" in the
-README.
+The features and requirements (PHP 8.2, Symfony Console 6.4) are those of 1.4, but methods and exceptions are renamed:
+see "Upgrading from 1.x" in the README.
 
 ### Removed
 - The deprecated aliases kept since 1.2.0 at the former place of the classes moved to `Spec\`:
@@ -20,6 +20,9 @@ README.
   `Spec\DataCodewordPositions\*` and `Spec\InfoBuilder\*`.
 
 ### Changed
+- The `with…()` methods are renamed `set…()`: they modify the object and return it, while `with…()` announces a modified
+  copy. In the public API: `QrCodeGenerator::setData()`, `setErrorCorrectionLevel()` and `setOutputOptions()`,
+  `QrCodeDecoder::setImage()` and `setBitMatrix()`. The internal classes follow the same rule. Behaviour unchanged.
 - Exceptions `DataTooVoluminous`, `InvalidInput` and `MissingOption` are renamed `DataTooVoluminousException`,
   `InvalidInputException` and `MissingOptionException`, like the other exceptions of the library.
 - `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Internal classes `BitStringFormatter`,

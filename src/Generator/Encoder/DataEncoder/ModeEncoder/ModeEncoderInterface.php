@@ -8,7 +8,7 @@ use Guillaumetissier\BitString\BitStringInterface;
 
 interface ModeEncoderInterface
 {
-    public function withData(string $data): self;
+    public function setData(string $data): self;
 
     public function encode(): BitStringInterface;
 }

@@ -30,7 +30,7 @@ final class DataCodewordPlacerTest extends TestCase
         $matrix->showValues();
         $dataCodewords = DataCodewordPlacer::create();
         $dataCodewords
-            ->withData($this->mockBitString($data))
+            ->setData($this->mockBitString($data))
             ->place($matrix, NonDataPositions::fromArray($alreadySetPositions));
 
         $this->assertEquals($expectedMatrix, "$matrix");
@@ -209,7 +209,7 @@ final class DataCodewordPlacerTest extends TestCase
         // 420 data modules for 421 data bits
         $this->expectException(DataTooVoluminousException::class);
         DataCodewordPlacer::create()
-            ->withData($this->mockBitString(str_repeat('1', 421)))
+            ->setData($this->mockBitString(str_repeat('1', 421)))
             ->place(BitMatrix::empty(21), NonDataPositions::empty());
     }
 

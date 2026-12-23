@@ -87,7 +87,7 @@ final class Encoder implements EncoderInterface
 
         $this->logger?->notice('------ Detecting mode ------', ['class' => self::class]);
 
-        $mode = $this->modeDetector->withData($data)->detect();
+        $mode = $this->modeDetector->setData($data)->detect();
 
         $this->logger?->notice('------ Detecting version ------', ['class' => self::class]);
 
@@ -102,17 +102,17 @@ final class Encoder implements EncoderInterface
         $this->logger?->notice('------ Encoding data ------', ['class' => self::class]);
 
         $encodedBitString = $this->dataEncoder
-            ->withData($data)
-            ->withMode($mode)
-            ->withVersion($this->version)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
+            ->setData($data)
+            ->setMode($mode)
+            ->setVersion($this->version)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
             ->encode();
 
         $this->logger?->notice('------ Splitting encoded data ------', ['class' => self::class]);
 
         $dataBlocks = $this->dataSplitter
-            ->withVersion($this->version)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
+            ->setVersion($this->version)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
             ->split($encodedBitString);
 
         $this->logger?->notice('------ Calculating error codes ------', ['class' => self::class]);
@@ -145,12 +145,12 @@ final class Encoder implements EncoderInterface
 
         while (true) {
             $bitCount = $this->eciHeader->bitString()->bitCount()
-                + $this->modeIndicator->withMode($mode)->bitString()->bitCount()
-                + $this->charCountIndicator->withMode($mode)->withVersion($version)->withData($data)->bitString()
+                + $this->modeIndicator->setMode($mode)->bitString()->bitCount()
+                + $this->charCountIndicator->setMode($mode)->setVersion($version)->setData($data)->bitString()
                     ->bitCount()
                 + 8 * strlen($data);
 
-            if ($bitCount <= 8 * $dataCodewordsCounter->withVersion($version)->count()) {
+            if ($bitCount <= 8 * $dataCodewordsCounter->setVersion($version)->count()) {
                 return $version;
             }
 

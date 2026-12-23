@@ -18,7 +18,7 @@ class AlignmentPatternsPlacerTest extends TestCase
         $matrix = BitMatrix::empty($version->size());
         $finderPatterns = new AlignmentPatternsPlacer($this->createPatternPositionsMock());
         $functionPatternPositions = NonDataPositions::empty();
-        $finderPatterns->withVersion($version)->place($matrix, $functionPatternPositions);
+        $finderPatterns->setVersion($version)->place($matrix, $functionPatternPositions);
 
         $this->assertEquals(
             '                         ' . PHP_EOL .
@@ -71,7 +71,7 @@ class AlignmentPatternsPlacerTest extends TestCase
     private function createPatternPositionsMock(): PatternPositionsInterface
     {
         $mock = $this->createMock(PatternPositionsInterface::class);
-        $mock->method('withVersion')->willReturnSelf();
+        $mock->method('setVersion')->willReturnSelf();
         $mock->method('positions')->willReturn(
             (function () {
                 yield Position::fromTopLeft(3, 3);

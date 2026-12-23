@@ -22,7 +22,7 @@ class DataCodewordsCounterTestCase extends TestCase
     #[DataProvider('provideDataToTestCount')]
     public function testCount(Version $version, int $expectedCount): void
     {
-        $this->assertEquals($expectedCount, $this->counter->withVersion($version)->count());
+        $this->assertEquals($expectedCount, $this->counter->setVersion($version)->count());
     }
 
 

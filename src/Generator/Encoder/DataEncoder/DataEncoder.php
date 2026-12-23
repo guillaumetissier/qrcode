@@ -81,7 +81,7 @@ final class DataEncoder implements DataEncoderInterface
         $this->logger?->info('Calculate total codewords', ['class' => self::class]);
         $totalCodewords = $this->dataCodewordsCounterFactory
             ->getDataCodewordsCounter($errorCorrectionLevel)
-            ->withVersion($version)
+            ->setVersion($version)
             ->count();
 
         if ($this->eciHeader->isRequired($mode, $data)) {
@@ -92,22 +92,22 @@ final class DataEncoder implements DataEncoderInterface
         $this->logger?->info('Append mode Indicator', ['class' => self::class]);
         $dataBitString
             ->append($this->modeIndicator
-                ->withMode($mode)
+                ->setMode($mode)
                 ->bitString());
 
         $this->logger?->info('Append char counter indicator', ['class' => self::class]);
         $dataBitString
             ->append($this->charCountIndicator
-                ->withVersion($version)
-                ->withMode($mode)
-                ->withData($data)
+                ->setVersion($version)
+                ->setMode($mode)
+                ->setData($data)
                 ->bitString());
 
         $this->logger?->info('Append data', ['class' => self::class]);
         $dataBitString
             ->append($this->modeEncoderFactory
                 ->getModeEncoder($mode)
-                ->withData($data)
+                ->setData($data)
                 ->encode());
 
         $this->logger?->info('Append terminator', ['class' => self::class]);
@@ -117,8 +117,8 @@ final class DataEncoder implements DataEncoderInterface
         $this->logger?->info('Append padding', ['class' => self::class]);
         $dataBitString
             ->append($this->padding
-                ->withDataBitCount($dataBitString->bitCount())
-                ->withTotalCodewords($totalCodewords)
+                ->setDataBitCount($dataBitString->bitCount())
+                ->setTotalCodewords($totalCodewords)
                 ->bitString());
 
         $this->logger?->output(

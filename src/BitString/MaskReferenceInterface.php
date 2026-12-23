@@ -8,5 +8,5 @@ use Guillaumetissier\QrCode\Enums\Mask;
 
 interface MaskReferenceInterface extends BitStringAware
 {
-    public function withMask(Mask $mask): self;
+    public function setMask(Mask $mask): self;
 }

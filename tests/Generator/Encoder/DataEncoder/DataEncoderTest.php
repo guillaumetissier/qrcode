@@ -35,9 +35,9 @@ class DataEncoderTest extends TestCase
         $this->expectExceptionMessage("Info 'data' missing");
 
         DataEncoder::create()
-            ->withMode(Mode::BYTE)
-            ->withVersion(Version::V01)
-            ->withErrorCorrectionLevel(ErrorCorrectionLevel::MEDIUM)
+            ->setMode(Mode::BYTE)
+            ->setVersion(Version::V01)
+            ->setErrorCorrectionLevel(ErrorCorrectionLevel::MEDIUM)
             ->encode();
     }
 
@@ -47,9 +47,9 @@ class DataEncoderTest extends TestCase
         $this->expectExceptionMessage("Info 'mode' missing");
 
         DataEncoder::create()
-            ->withData('dummy data')
-            ->withVersion(Version::V01)
-            ->withErrorCorrectionLevel(ErrorCorrectionLevel::MEDIUM)
+            ->setData('dummy data')
+            ->setVersion(Version::V01)
+            ->setErrorCorrectionLevel(ErrorCorrectionLevel::MEDIUM)
             ->encode();
     }
 
@@ -59,9 +59,9 @@ class DataEncoderTest extends TestCase
         $this->expectExceptionMessage("Info 'version' missing");
 
         DataEncoder::create()
-            ->withData('dummy data')
-            ->withMode(Mode::BYTE)
-            ->withErrorCorrectionLevel(ErrorCorrectionLevel::MEDIUM)
+            ->setData('dummy data')
+            ->setMode(Mode::BYTE)
+            ->setErrorCorrectionLevel(ErrorCorrectionLevel::MEDIUM)
             ->encode();
     }
 
@@ -72,9 +72,9 @@ class DataEncoderTest extends TestCase
         $this->expectExceptionMessage("Info 'errorCorrectionLevel' missing");
 
         DataEncoder::create()
-            ->withData('dummy data')
-            ->withMode(Mode::BYTE)
-            ->withVersion(Version::V01)
+            ->setData('dummy data')
+            ->setMode(Mode::BYTE)
+            ->setVersion(Version::V01)
             ->encode();
     }
 
@@ -108,10 +108,10 @@ class DataEncoderTest extends TestCase
         );
 
         $encodedData = $dataEncoder
-            ->withData($data)
-            ->withMode($mode)
-            ->withVersion($version)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
+            ->setData($data)
+            ->setMode($mode)
+            ->setVersion($version)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
             ->encode();
 
         $this->assertEquals(
@@ -163,7 +163,7 @@ class DataEncoderTest extends TestCase
         int $totalCodewords
     ): DataCodewordsCounterFactoryInterface {
         $counterMock = $this->createMock(DataCodewordsCounterInterface::class);
-        $counterMock->method('withVersion')->with($version)->willReturnSelf();
+        $counterMock->method('setVersion')->with($version)->willReturnSelf();
         $counterMock->method('count')->willReturn($totalCodewords);
 
         $factoryMock = $this->createMock(DataCodewordsCounterFactoryInterface::class);
@@ -175,7 +175,7 @@ class DataEncoderTest extends TestCase
     private function modeEncoderFactory(string $data, string $encodedData): ModeEncoderFactoryInterface
     {
         $modeEncoderMock = $this->createMock(ModeEncoderInterface::class);
-        $modeEncoderMock->method('withData')->with($data)->willReturnSelf();
+        $modeEncoderMock->method('setData')->with($data)->willReturnSelf();
         $modeEncoderMock->method('encode')->willReturn(BitString::fromString($encodedData));
 
         $mock = $this->createMock(ModeEncoderFactoryInterface::class);
@@ -190,7 +190,7 @@ class DataEncoderTest extends TestCase
         $bitStringMock->method('toString')->willReturn($modeIndicator);
 
         $modeIndicatorMock = $this->createMock(ModeIndicatorInterface::class);
-        $modeIndicatorMock->method('withMode')->with($mode)->willReturnSelf();
+        $modeIndicatorMock->method('setMode')->with($mode)->willReturnSelf();
         $modeIndicatorMock->method('bitString')->willReturn($bitStringMock);
 
         return $modeIndicatorMock;
@@ -206,9 +206,9 @@ class DataEncoderTest extends TestCase
         $bitStringMock->method('toString')->willReturn($cci);
 
         $cciMock = $this->createMock(CharCountIndicatorInterface::class);
-        $cciMock->method('withMode')->with($mode)->willReturnSelf();
-        $cciMock->method('withVersion')->with($version)->willReturnSelf();
-        $cciMock->method('withData')->with($data)->willReturnSelf();
+        $cciMock->method('setMode')->with($mode)->willReturnSelf();
+        $cciMock->method('setVersion')->with($version)->willReturnSelf();
+        $cciMock->method('setData')->with($data)->willReturnSelf();
         $cciMock->method('bitString')->willReturn($bitStringMock);
 
         return $cciMock;
@@ -231,8 +231,8 @@ class DataEncoderTest extends TestCase
         $bitStringMock->method('toString')->willReturn($padding);
 
         $paddingMock = $this->createMock(PaddingInterface::class);
-        $paddingMock->method('withDataBitCount')->with($bitCount)->willReturnSelf();
-        $paddingMock->method('withTotalCodewords')->with($totalCodewords)->willReturnSelf();
+        $paddingMock->method('setDataBitCount')->with($bitCount)->willReturnSelf();
+        $paddingMock->method('setTotalCodewords')->with($totalCodewords)->willReturnSelf();
         $paddingMock->method('bitString')->willReturn($bitStringMock);
 
         return $paddingMock;

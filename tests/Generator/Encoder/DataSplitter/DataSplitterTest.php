@@ -40,8 +40,8 @@ final class DataSplitterTest extends TestCase
         array $expected
     ): void {
         $result = $this->splitter
-            ->withVersion($version)
-            ->withErrorCorrectionLevel($ecl)
+            ->setVersion($version)
+            ->setErrorCorrectionLevel($ecl)
             ->split($dataCodewords);
 
         $this->assertCount(count($expected), $result);

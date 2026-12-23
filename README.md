@@ -26,9 +26,9 @@ use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 
 // Generate a QR code and save it to a file
 QrCodeGenerator::create()
-    ->withData('https://example.com')
-    ->withErrorCorrectionLevel(ErrorCorrectionLevel::MEDIUM)
-    ->withOutputOptions(new OutputOptions([
+    ->setData('https://example.com')
+    ->setErrorCorrectionLevel(ErrorCorrectionLevel::MEDIUM)
+    ->setOutputOptions(new OutputOptions([
         OutputOptions::FILENAME => 'qrcode.png',
         OutputOptions::SCALE    => 10,
         OutputOptions::QUALITY  => 80,
@@ -51,9 +51,9 @@ $logger = new Logger('qrcode');
 $logger->pushHandler(new StreamHandler('php://stdout'));
 
 QrCodeGenerator::create($logger, LogLevel::DEBUG)
-    ->withData('Hello World')
-    ->withErrorCorrectionLevel(ErrorCorrectionLevel::HIGH)
-    ->withOutputOptions(new OutputOptions([
+    ->setData('Hello World')
+    ->setErrorCorrectionLevel(ErrorCorrectionLevel::HIGH)
+    ->setOutputOptions(new OutputOptions([
         OutputOptions::FILENAME => 'qrcode.png',
     ]))
     ->generate();
@@ -66,8 +66,8 @@ use Guillaumetissier\QrCode\Generator\Commands\Output\OutputOptions;
 use Guillaumetissier\QrCode\Generator\BitMatrixPainter\File\FileType;
 
 QrCodeGenerator::create()
-    ->withData('Hello World')
-    ->withOutputOptions(new OutputOptions([
+    ->setData('Hello World')
+    ->setOutputOptions(new OutputOptions([
         OutputOptions::FILETYPE => FileType::PNG,
         OutputOptions::SCALE    => 10,
     ]))
@@ -80,8 +80,8 @@ Without `FILENAME` nor `FILETYPE`, the QR code is printed in the console, ready 
 
 ```php
 QrCodeGenerator::create()
-    ->withData('https://example.com')
-    ->withOutputOptions(new OutputOptions([]))
+    ->setData('https://example.com')
+    ->setOutputOptions(new OutputOptions([]))
     ->generate();
 ```
 
@@ -96,7 +96,7 @@ is included and the colors are forced to black on white (ANSI codes), whatever t
 use Guillaumetissier\QrCode\QrCodeDecoder;
 
 $decoded = QrCodeDecoder::create()
-    ->withImage('qrcode.png') // or a GdImage, e.g. imagecreatefrompng('qrcode.png')
+    ->setImage('qrcode.png') // or a GdImage, e.g. imagecreatefrompng('qrcode.png')
     ->decode();
 
 $decoded->text();                  // the text, in UTF-8
@@ -138,11 +138,11 @@ A `BitMatrix` (dark module = 1, with or without its quiet zone) can be given ins
 
 ```php
 $decoded = QrCodeDecoder::create()
-    ->withBitMatrix($bitMatrix)
+    ->setBitMatrix($bitMatrix)
     ->decode();
 ```
 
-`withImage()` and `withBitMatrix()` replace each other: the last call wins.
+`setImage()` and `setBitMatrix()` replace each other: the last call wins.
 
 The format and version information are read from either of their two copies, with up to 3 errors each, and each
 block is corrected with Reed-Solomon. Numeric, alphanumeric and byte segments are supported, with the ECIs
@@ -355,8 +355,19 @@ mock them in your tests (build a real `BitMatrix` with `BitMatrix::fromArray()` 
 
 ## Upgrading from 1.x
 
-Version 2.0.0 keeps the API of 1.4 (same PHP, Symfony Console and PHPUnit requirements) and removes what 1.x
-deprecated:
+Version 2.0.0 has the features of 1.4 and the same requirements (PHP 8.2, Symfony Console 6.4). It renames methods and
+exceptions, and removes what 1.x deprecated:
+
+- The `with…()` methods are renamed `set…()`: they always modified the object they are called on, while `with…()`
+  announces a modified copy. They still return the object, so calls can be chained as before:
+
+| 1.x | 2.0 |
+|-----|-----|
+| `QrCodeGenerator::withData()` | `QrCodeGenerator::setData()` |
+| `QrCodeGenerator::withErrorCorrectionLevel()` | `QrCodeGenerator::setErrorCorrectionLevel()` |
+| `QrCodeGenerator::withOutputOptions()` | `QrCodeGenerator::setOutputOptions()` |
+| `QrCodeDecoder::withImage()` | `QrCodeDecoder::setImage()` |
+| `QrCodeDecoder::withBitMatrix()` | `QrCodeDecoder::setBitMatrix()` |
 
 - The aliases kept at the former place of the classes moved to `Spec\` in 1.2.0 are removed. Use the new names:
 

@@ -51,9 +51,9 @@ final class GenerateQrCodeCommand extends Command
 
         try {
             QrCodeGenerator::create($consoleLogger, $this->extractLogLevel($input))
-                ->withData($this->extractText($input))
-                ->withErrorCorrectionLevel(ErrorCorrectionLevel::from($this->extractEcl($input)))
-                ->withOutputOptions(new OutputOptions(array_filter([
+                ->setData($this->extractText($input))
+                ->setErrorCorrectionLevel(ErrorCorrectionLevel::from($this->extractEcl($input)))
+                ->setOutputOptions(new OutputOptions(array_filter([
                     OutputOptions::FILENAME => $this->extractOutput($input),
                     OutputOptions::SCALE => $this->extractScale($input),
                     OutputOptions::QUALITY => $this->extractQuality($input),

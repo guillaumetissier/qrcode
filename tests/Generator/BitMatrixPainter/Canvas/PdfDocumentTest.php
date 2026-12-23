@@ -144,7 +144,7 @@ class PdfDocumentTest extends TestCase
         $options->method('contentType')->willReturn(null);
         $options->method('filename')->willReturn($filename);
 
-        $result = $pdf->withOutputOptions($options)->output();
+        $result = $pdf->setOutputOptions($options)->output();
 
         $this->assertTrue($result);
         $this->assertFileExists($filename);
@@ -165,7 +165,7 @@ class PdfDocumentTest extends TestCase
         $options->method('filename')->willReturn(null);
 
         ob_start();
-        $result = $pdf->withOutputOptions($options)->output();
+        $result = $pdf->setOutputOptions($options)->output();
         $output = ob_get_clean();
 
         $this->assertTrue($result);
@@ -185,7 +185,7 @@ class PdfDocumentTest extends TestCase
         $options->method('filename')->willReturn(null);
 
         ob_start();
-        $pdf->withOutputOptions($options)->output();
+        $pdf->setOutputOptions($options)->output();
         ob_get_clean();
 
         $headers = xdebug_get_headers();
@@ -213,7 +213,7 @@ class PdfDocumentTest extends TestCase
         $options->method('contentType')->willReturn(null);
         $options->method('filename')->willReturn($filename);
 
-        $result = $pdf->withOutputOptions($options)->output();
+        $result = $pdf->setOutputOptions($options)->output();
 
         $this->assertTrue($result);
         $this->assertFileExists($filename);
@@ -318,7 +318,7 @@ class PdfDocumentTest extends TestCase
         $options->method('contentType')->willReturn(null);
         $options->method('filename')->willReturn($filename);
 
-        $result = $pdf->withOutputOptions($options)->output();
+        $result = $pdf->setOutputOptions($options)->output();
 
         $this->assertTrue($result);
         $this->assertFileExists($filename);

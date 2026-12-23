@@ -21,7 +21,7 @@ final class InfoModulePlacer implements InfoModulePlacerInterface
     {
     }
 
-    public function withData(BitStringInterface $data): self
+    public function setData(BitStringInterface $data): self
     {
         $this->data = $data;
 

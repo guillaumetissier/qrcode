@@ -44,12 +44,12 @@ final class DataCodewordReader implements DataCodewordReaderInterface
         $nonDataPositions = NonDataPositions::forVersion($version);
         $unmaskedMatrix = $this->maskerFactory
             ->createMasker($mask)
-            ->withFunctionPatternPositions($nonDataPositions)
+            ->setFunctionPatternPositions($nonDataPositions)
             ->mask($matrix);
 
         $bits = '';
         $numBits = $numCodewords * self::BITS_PER_CODEWORD;
-        foreach ($this->dataCodewordPositions->withSize($version->size())->positions() as $position) {
+        foreach ($this->dataCodewordPositions->setSize($version->size())->positions() as $position) {
             if (strlen($bits) === $numBits) {
                 break;
             }

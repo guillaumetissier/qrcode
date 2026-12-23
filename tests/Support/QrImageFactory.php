@@ -25,13 +25,13 @@ final class QrImageFactory
         string $text,
         ErrorCorrectionLevel $errorCorrectionLevel = ErrorCorrectionLevel::LOW
     ): BitMatrix {
-        $encoder = Encoder::create()->withErrorCorrectionLevel($errorCorrectionLevel)->withData($text);
+        $encoder = Encoder::create()->setErrorCorrectionLevel($errorCorrectionLevel)->setData($text);
         $data = $encoder->encode();
 
         return BitMatrixBuilder::create()
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
-            ->withVersion($encoder->version())
-            ->withData($data)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
+            ->setVersion($encoder->version())
+            ->setData($data)
             ->build();
     }
 

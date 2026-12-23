@@ -17,8 +17,8 @@ final class EncoderTest extends TestCase
     public function testEncode(string $data, Version $expectedVersion, string $expectedStart): void
     {
         $encoder = Encoder::create()
-            ->withErrorCorrectionLevel(ErrorCorrectionLevel::LOW)
-            ->withData($data);
+            ->setErrorCorrectionLevel(ErrorCorrectionLevel::LOW)
+            ->setData($data);
         $encoded = $encoder->encode()->toString();
 
         $this->assertSame($expectedVersion, $encoder->version());

@@ -34,7 +34,7 @@ final class DecodeQrCodeCommand extends Command
 
         try {
             $decoded = QrCodeDecoder::create($consoleLogger, $this->extractLogLevel($input))
-                ->withImage($this->extractImage($input))
+                ->setImage($this->extractImage($input))
                 ->decode()
             ;
             $output->writeln($decoded->text());

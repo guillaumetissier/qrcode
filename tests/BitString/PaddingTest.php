@@ -24,18 +24,18 @@ class PaddingTest extends TestCase
         $this->assertInstanceOf(Padding::class, Padding::create($logger));
     }
 
-    public function testWithTotalCodewordsReturnsFluentInterface(): void
+    public function testSetTotalCodewordsReturnsFluentInterface(): void
     {
         $padding = Padding::create();
 
-        $this->assertSame($padding, $padding->withTotalCodewords(10));
+        $this->assertSame($padding, $padding->setTotalCodewords(10));
     }
 
-    public function testWithDataBitCountReturnsFluentInterface(): void
+    public function testSetDataBitCountReturnsFluentInterface(): void
     {
         $padding = Padding::create();
 
-        $this->assertSame($padding, $padding->withDataBitCount(26));
+        $this->assertSame($padding, $padding->setDataBitCount(26));
     }
 
     public function testBitStringThrowsExceptionWhenDataBitCountNotSet(): void
@@ -43,7 +43,7 @@ class PaddingTest extends TestCase
         $this->expectException(MissingInfoException::class);
         $this->expectExceptionMessage("Info 'dataBitCount' missing");
 
-        Padding::create()->withTotalCodewords(10)->bitString();
+        Padding::create()->setTotalCodewords(10)->bitString();
     }
 
     public function testBitStringThrowsExceptionWhenTotalCodewordsNotSet(): void
@@ -51,7 +51,7 @@ class PaddingTest extends TestCase
         $this->expectException(MissingInfoException::class);
         $this->expectExceptionMessage("Info 'totalCodewords' missing");
 
-        Padding::create()->withDataBitCount(37)->bitString();
+        Padding::create()->setDataBitCount(37)->bitString();
     }
 
     /**
@@ -70,8 +70,8 @@ class PaddingTest extends TestCase
         int $expectedBitCount
     ): void {
         $result = Padding::create()
-            ->withDataBitCount($dataBitCount)
-            ->withTotalCodewords($totalCodewords)
+            ->setDataBitCount($dataBitCount)
+            ->setTotalCodewords($totalCodewords)
             ->bitString();
 
         $this->assertEquals($expectedBitString, $result->toString());

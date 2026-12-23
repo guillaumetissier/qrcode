@@ -11,7 +11,7 @@ trait DataBitStringDependentTrait
 {
     private ?BitStringInterface $data = null;
 
-    public function withData(BitStringInterface $data): self
+    public function setData(BitStringInterface $data): self
     {
         $this->data = $data;
 

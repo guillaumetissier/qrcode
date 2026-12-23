@@ -16,7 +16,7 @@ final class VerticalFormatInfoPositionsTest extends TestCase
     #[DataProvider('dataPositions')]
     public function testPositions(Version $version, array $expectedPositions): void
     {
-        $positions = (new VerticalFormatInfoPositions())->withVersion($version)->positions();
+        $positions = (new VerticalFormatInfoPositions())->setVersion($version)->positions();
 
         $this->assertEquals($expectedPositions, iterator_to_array($positions, false));
     }

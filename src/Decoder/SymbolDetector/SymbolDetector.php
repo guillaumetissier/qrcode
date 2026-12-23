@@ -408,7 +408,7 @@ final class SymbolDetector
     {
         $version = Version::from(intdiv($size - self::MIN_SIZE, 4) + 1);
         $centers = [];
-        foreach ((new AlignmentPatternCenterPositions())->withVersion($version)->positions() as $position) {
+        foreach ((new AlignmentPatternCenterPositions())->setVersion($version)->positions() as $position) {
             $centers[] = new Point($position->col() + 0.5, $position->row() + 0.5);
         }
         usort(

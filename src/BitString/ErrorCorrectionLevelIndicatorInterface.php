@@ -8,5 +8,5 @@ use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 
 interface ErrorCorrectionLevelIndicatorInterface extends BitStringAware
 {
-    public function withErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
+    public function setErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
 }

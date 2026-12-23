@@ -20,7 +20,7 @@ class ModeDetectorTest extends TestCase
     #[DataProvider('provideDataToDetect')]
     public function testDetect(string $data, Mode $expectedMode): void
     {
-        $this->assertEquals($expectedMode, $this->detector->withData($data)->detect());
+        $this->assertEquals($expectedMode, $this->detector->setData($data)->detect());
     }
 
     /**

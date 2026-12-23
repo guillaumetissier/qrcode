@@ -19,14 +19,14 @@ final class ImagePainter implements PainterInterface
 
     private int $scale = self::DEFAULT_SCALE;
 
-    public function withCanvas(CanvasInterface $canvas): self
+    public function setCanvas(CanvasInterface $canvas): self
     {
         $this->canvas = $canvas;
 
         return $this;
     }
 
-    public function withScale(int $scale): self
+    public function setScale(int $scale): self
     {
         if ($scale <= 0) {
             throw new \InvalidArgumentException('Scale must be a positive integer');

@@ -11,7 +11,7 @@ trait ErrorCorrectionLevelDependentTrait
 {
     private ?ErrorCorrectionLevel $errorCorrectionLevel = null;
 
-    public function withErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self
+    public function setErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self
     {
         $this->errorCorrectionLevel = $errorCorrectionLevel;
 

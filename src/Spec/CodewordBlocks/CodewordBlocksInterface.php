@@ -8,7 +8,7 @@ use Guillaumetissier\QrCode\Enums\ErrorCorrectionLevel;
 
 interface CodewordBlocksInterface
 {
-    public function withErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
+    public function setErrorCorrectionLevel(ErrorCorrectionLevel $errorCorrectionLevel): self;
 
     /**
      * @return list<array{int, ErrorCorrectionCodePerBlock}>

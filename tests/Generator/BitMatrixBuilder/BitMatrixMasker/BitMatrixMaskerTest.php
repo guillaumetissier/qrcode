@@ -49,11 +49,11 @@ final class BitMatrixMaskerTest extends TestCase
         $this->assertInstanceOf(BitMatrixMasker::class, BitMatrixMasker::create($logger));
     }
 
-    public function testWithFunctionPatternPositionsReturnsFluentInterface(): void
+    public function testSetFunctionPatternPositionsReturnsFluentInterface(): void
     {
         $masker = $this->createMasker();
 
-        $this->assertSame($masker, $masker->withFunctionPatternPositions($this->functionPatternPositions));
+        $this->assertSame($masker, $masker->setFunctionPatternPositions($this->functionPatternPositions));
     }
 
     public function testMaskThrowsExceptionWhenFunctionPatternPositionsNotSet(): void
@@ -103,7 +103,7 @@ final class BitMatrixMaskerTest extends TestCase
             });
 
         $masker = $this->createMasker();
-        $masker->withFunctionPatternPositions($this->functionPatternPositions);
+        $masker->setFunctionPatternPositions($this->functionPatternPositions);
 
         [$bestMask, $bestMatrix] = $masker->mask($this->matrix);
 
@@ -139,7 +139,7 @@ final class BitMatrixMaskerTest extends TestCase
             });
 
         $masker = $this->createMasker();
-        $masker->withFunctionPatternPositions($this->functionPatternPositions);
+        $masker->setFunctionPatternPositions($this->functionPatternPositions);
 
         [$bestMask, $bestMatrix] = $masker->mask($this->matrix);
 
@@ -177,7 +177,7 @@ final class BitMatrixMaskerTest extends TestCase
             ->with($this->stringContains('Best matrix was masked with mask'));
 
         $masker = $this->createMasker($this->logger);
-        $masker->withFunctionPatternPositions($this->functionPatternPositions);
+        $masker->setFunctionPatternPositions($this->functionPatternPositions);
 
         $masker->mask($this->matrix);
     }
@@ -201,7 +201,7 @@ final class BitMatrixMaskerTest extends TestCase
             });
 
         $masker = $this->createMasker(); // No logger
-        $masker->withFunctionPatternPositions($this->functionPatternPositions);
+        $masker->setFunctionPatternPositions($this->functionPatternPositions);
 
         [$bestMask, $bestMatrix] = $masker->mask($this->matrix);
 
@@ -237,7 +237,7 @@ final class BitMatrixMaskerTest extends TestCase
             });
 
         $masker = $this->createMasker();
-        $masker->withFunctionPatternPositions($this->functionPatternPositions);
+        $masker->setFunctionPatternPositions($this->functionPatternPositions);
 
         [$bestMask, $bestMatrix] = $masker->mask($this->matrix);
 
@@ -270,7 +270,7 @@ final class BitMatrixMaskerTest extends TestCase
             });
 
         $masker = $this->createMasker();
-        $masker->withFunctionPatternPositions($this->functionPatternPositions);
+        $masker->setFunctionPatternPositions($this->functionPatternPositions);
 
         $masker->mask($this->matrix);
 
@@ -282,8 +282,8 @@ final class BitMatrixMaskerTest extends TestCase
      * The format information placer is called with each mask before its penalty score is calculated:
      * it makes every matrix dark except the one of the favoured mask, which must then be chosen.
      */
-    #[DataProvider('dataWithFormatInfoPlacer')]
-    public function testWithFormatInfoPlacer(Mask $favouredMask): void
+    #[DataProvider('dataSetFormatInfoPlacer')]
+    public function testSetFormatInfoPlacer(Mask $favouredMask): void
     {
         $size = 21;
         $calls = [];
@@ -300,8 +300,8 @@ final class BitMatrixMaskerTest extends TestCase
         };
 
         [$bestMask, $bestMatrix] = BitMatrixMasker::create()
-            ->withFunctionPatternPositions(NonDataPositions::empty())
-            ->withFormatInfoPlacer($placer)
+            ->setFunctionPatternPositions(NonDataPositions::empty())
+            ->setFormatInfoPlacer($placer)
             ->mask(BitMatrix::zeros($size));
 
         $this->assertSame(Mask::all(), $calls);
@@ -312,7 +312,7 @@ final class BitMatrixMaskerTest extends TestCase
     /**
      * @return array<string, array{Mask}>
      */
-    public static function dataWithFormatInfoPlacer(): array
+    public static function dataSetFormatInfoPlacer(): array
     {
         $data = [];
         foreach (Mask::all() as $mask) {
@@ -340,7 +340,7 @@ final class BitMatrixMaskerTest extends TestCase
     {
         $masker = $this->createMock(MaskerInterface::class);
         $masker
-            ->method('withFunctionPatternPositions')
+            ->method('setFunctionPatternPositions')
             ->willReturnSelf();
         $masker
             ->method('mask')

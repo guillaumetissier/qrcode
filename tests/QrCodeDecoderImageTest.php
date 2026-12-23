@@ -51,7 +51,7 @@ class QrCodeDecoderImageTest extends TestCase
         $matrix = QrImageFactory::matrix($text, $errorCorrectionLevel);
         $image = QrImageFactory::render($matrix, $scale, $margin, $foreground, $background);
 
-        $decoded = QrCodeDecoder::create()->withImage($image)->decode();
+        $decoded = QrCodeDecoder::create()->setImage($image)->decode();
 
         $this->assertSame($text, $decoded->text());
         $this->assertSame($errorCorrectionLevel, $decoded->errorCorrectionLevel());
@@ -88,7 +88,7 @@ class QrCodeDecoderImageTest extends TestCase
         $scaled = imagescale($image, $width);
         $this->assertInstanceOf(GdImage::class, $scaled);
 
-        $decoded = QrCodeDecoder::create()->withImage($scaled)->decode();
+        $decoded = QrCodeDecoder::create()->setImage($scaled)->decode();
 
         $this->assertSame($text, $decoded->text());
     }
@@ -111,7 +111,7 @@ class QrCodeDecoderImageTest extends TestCase
         $rotated = imagerotate($image, $angle, 0xFFFFFF);
         $this->assertInstanceOf(GdImage::class, $rotated);
 
-        $decoded = QrCodeDecoder::create()->withImage($rotated)->decode();
+        $decoded = QrCodeDecoder::create()->setImage($rotated)->decode();
 
         $this->assertSame($text, $decoded->text());
     }
@@ -141,9 +141,9 @@ class QrCodeDecoderImageTest extends TestCase
         if ($viaJpegFile) {
             $file = $this->tempFile();
             imagejpeg($image, $file, 60);
-            $decoder = QrCodeDecoder::create()->withImage($file);
+            $decoder = QrCodeDecoder::create()->setImage($file);
         } else {
-            $decoder = QrCodeDecoder::create()->withImage($image);
+            $decoder = QrCodeDecoder::create()->setImage($image);
         }
 
         $decoded = $decoder->decode();
@@ -172,12 +172,12 @@ class QrCodeDecoderImageTest extends TestCase
     {
         $image = QrImageFactory::render(QrImageFactory::matrix(self::URL), 4, 4, 0x000000, 0x7FFFFFFF);
 
-        $this->assertSame(self::URL, QrCodeDecoder::create()->withImage($image)->decode()->text());
+        $this->assertSame(self::URL, QrCodeDecoder::create()->setImage($image)->decode()->text());
 
         $file = $this->tempFile();
         imagepng($image, $file);
 
-        $this->assertSame(self::URL, QrCodeDecoder::create()->withImage($file)->decode()->text());
+        $this->assertSame(self::URL, QrCodeDecoder::create()->setImage($file)->decode()->text());
     }
 
     public function testDecodeSymbolInALargerImage(): void
@@ -188,7 +188,7 @@ class QrCodeDecoderImageTest extends TestCase
         imagefill($image, 0, 0, 0xFFFFFF);
         imagecopy($image, $symbol, 230, 120, 0, 0, imagesx($symbol), imagesy($symbol));
 
-        $decoded = QrCodeDecoder::create()->withImage($image)->decode();
+        $decoded = QrCodeDecoder::create()->setImage($image)->decode();
 
         $this->assertSame('HELLO WORLD', $decoded->text());
     }
@@ -199,15 +199,15 @@ class QrCodeDecoderImageTest extends TestCase
         $file = $this->tempFile() . '.' . strtolower($fileType->name);
         $this->tempFiles[] = $file;
         QrCodeGenerator::create()
-            ->withData(self::URL)
-            ->withOutputOptions(new OutputOptions([
+            ->setData(self::URL)
+            ->setOutputOptions(new OutputOptions([
                 OutputOptions::FILENAME => $file,
                 OutputOptions::FILETYPE => $fileType,
                 OutputOptions::SCALE => $scale,
             ]))
             ->generate();
 
-        $decoded = QrCodeDecoder::create()->withImage($file)->decode();
+        $decoded = QrCodeDecoder::create()->setImage($file)->decode();
 
         $this->assertSame(self::URL, $decoded->text());
         $this->assertSame(ErrorCorrectionLevel::LOW, $decoded->errorCorrectionLevel());
@@ -241,7 +241,7 @@ class QrCodeDecoderImageTest extends TestCase
             }
         };
 
-        QrCodeDecoder::create($logger, \Psr\Log\LogLevel::DEBUG)->withImage($image)->decode();
+        QrCodeDecoder::create($logger, \Psr\Log\LogLevel::DEBUG)->setImage($image)->decode();
 
         $log = implode("\n", $logger->messages);
         $this->assertStringContainsString('Reading image', $log);
@@ -256,11 +256,11 @@ class QrCodeDecoderImageTest extends TestCase
 
         $this->assertSame(
             'FROM MATRIX',
-            QrCodeDecoder::create()->withImage($image)->withBitMatrix($matrix)->decode()->text()
+            QrCodeDecoder::create()->setImage($image)->setBitMatrix($matrix)->decode()->text()
         );
         $this->assertSame(
             'FROM IMAGE',
-            QrCodeDecoder::create()->withBitMatrix($matrix)->withImage($image)->decode()->text()
+            QrCodeDecoder::create()->setBitMatrix($matrix)->setImage($image)->decode()->text()
         );
     }
 
@@ -272,13 +272,13 @@ class QrCodeDecoderImageTest extends TestCase
             $blank = imagecreatetruecolor(100, 100);
             $this->assertInstanceOf(GdImage::class, $blank);
             imagefill($blank, 0, 0, 0xFFFFFF);
-            $decoder->withImage($blank);
+            $decoder->setImage($blank);
         } elseif ($kind === 'missing') {
-            $decoder->withImage(sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'qrcode-missing-image.png');
+            $decoder->setImage(sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'qrcode-missing-image.png');
         } else {
             $file = $this->tempFile();
             file_put_contents($file, 'not an image');
-            $decoder->withImage($file);
+            $decoder->setImage($file);
         }
 
         $this->expectException(DecodingException::class);

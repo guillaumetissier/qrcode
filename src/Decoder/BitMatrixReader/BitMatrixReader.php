@@ -65,7 +65,7 @@ final class BitMatrixReader implements BitMatrixReaderInterface
         $numCodewords = 0;
         $blocks = $this->codewordBlocksFactory
             ->getCodewordBlocks($version)
-            ->withErrorCorrectionLevel($errorCorrectionLevel)
+            ->setErrorCorrectionLevel($errorCorrectionLevel)
             ->getBlocks();
         foreach ($blocks as [$numBlocks, $block]) {
             $numCodewords += $numBlocks * $block->totalNumCodewords();

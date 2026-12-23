@@ -26,7 +26,7 @@ class BitMatrixPainterTest extends TestCase
         $this->expectOutputString((new ConsolePainter())->render($matrix));
 
         BitMatrixPainter::create()
-            ->withOutputOptions(new OutputOptions($options))
+            ->setOutputOptions(new OutputOptions($options))
             ->paint($matrix);
     }
 

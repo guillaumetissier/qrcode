@@ -14,7 +14,7 @@ abstract class AbstractMasker implements MaskerInterface
 {
     private ?NonDataPositionsInterface $functionPatternPositions = null;
 
-    public function withFunctionPatternPositions(NonDataPositionsInterface $functionPatternPositions): static
+    public function setFunctionPatternPositions(NonDataPositionsInterface $functionPatternPositions): static
     {
         $this->functionPatternPositions = $functionPatternPositions;
 

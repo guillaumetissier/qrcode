@@ -31,7 +31,7 @@ abstract class MaskerTestCase extends TestCase
     public function testMask(BitMatrix $matrix, string $expected): void
     {
         $positions = NonDataPositions::empty();
-        $actual = $this->masker->withFunctionPatternPositions($positions)->mask($matrix);
+        $actual = $this->masker->setFunctionPatternPositions($positions)->mask($matrix);
         $this->assertSame($expected, "$actual");
     }
 
@@ -54,7 +54,7 @@ abstract class MaskerTestCase extends TestCase
     public function testMaskWithFunctionPatternPositions(BitMatrix $matrix, array $positions, string $expected): void
     {
         $actual = $this->masker
-            ->withFunctionPatternPositions(NonDataPositions::fromArray($positions))
+            ->setFunctionPatternPositions(NonDataPositions::fromArray($positions))
             ->mask($matrix);
         $this->assertSame($expected, "$actual");
     }

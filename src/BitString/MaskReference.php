@@ -27,7 +27,7 @@ final class MaskReference implements MaskReferenceInterface
     {
     }
 
-    public function withMask(Mask $mask): self
+    public function setMask(Mask $mask): self
     {
         $this->mask = $mask;
 

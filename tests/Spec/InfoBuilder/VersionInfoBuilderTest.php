@@ -27,7 +27,7 @@ final class VersionInfoBuilderTest extends TestCase
     #[DataProvider('dataBuild')]
     public function testBuild(Version $version, ?string $expected): void
     {
-        $this->assertSame($expected, $this->builder->withVersion($version)->build()?->toString());
+        $this->assertSame($expected, $this->builder->setVersion($version)->build()?->toString());
     }
 
     public static function dataBuild(): \Generator

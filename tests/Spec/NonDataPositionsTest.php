@@ -25,7 +25,7 @@ class NonDataPositionsTest extends TestCase
         $numCodewords = 0;
         $blocks = CodewordBlocksFactory::create()
             ->getCodewordBlocks($version)
-            ->withErrorCorrectionLevel(ErrorCorrectionLevel::LOW)
+            ->setErrorCorrectionLevel(ErrorCorrectionLevel::LOW)
             ->getBlocks();
         foreach ($blocks as [$numBlocks, $block]) {
             $this->assertInstanceOf(ErrorCorrectionCodePerBlockInterface::class, $block);

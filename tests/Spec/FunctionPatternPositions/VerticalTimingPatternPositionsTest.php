@@ -28,7 +28,7 @@ final class VerticalTimingPatternPositionsTest extends TestCase
     public function testPositions(Version $version, array $expectedPositions): void
     {
         $p = 0;
-        foreach ($this->positions->withVersion($version)->positions() as $position) {
+        foreach ($this->positions->setVersion($version)->positions() as $position) {
             $this->assertEquals($expectedPositions[$p++], $position);
         }
     }

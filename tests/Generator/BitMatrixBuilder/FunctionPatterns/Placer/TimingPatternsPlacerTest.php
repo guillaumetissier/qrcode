@@ -29,7 +29,7 @@ final class TimingPatternsPlacerTest extends TestCase
         $functionPatternPositions = NonDataPositions::empty();
         $patternsPlacer = new TimingPatternsPlacer($positions);
         $patternsPlacer
-            ->withVersion($version)
+            ->setVersion($version)
             ->place($matrix, $functionPatternPositions);
 
         $this->assertEquals($expectedMatrix, "$matrix");
