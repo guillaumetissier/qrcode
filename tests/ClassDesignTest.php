@@ -7,6 +7,7 @@ namespace Guillaumetissier\QrCode\Tests;
 use Guillaumetissier\QrCode\Exception\QrCodeExceptionInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use LogicException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
@@ -16,7 +17,7 @@ use Throwable;
 /**
  * Rules that every class of the library follows, checked on all of src/.
  */
-class ClassDesignTest extends TestCase
+final class ClassDesignTest extends TestCase
 {
     private const NAMESPACE = 'Guillaumetissier\\QrCode\\';
 
@@ -72,9 +73,11 @@ class ClassDesignTest extends TestCase
             }
             $relativePath = substr($file->getPathname(), strlen($src) + 1, -strlen('.php'));
             $class = self::NAMESPACE . str_replace(['/', '\\'], '\\', $relativePath);
-            if (class_exists($class) || interface_exists($class) || trait_exists($class) || enum_exists($class)) {
-                $classes[$class] = [$class];
+            // PSR-4: a file that does not declare the class its path names would escape these checks
+            if (!class_exists($class) && !interface_exists($class) && !trait_exists($class) && !enum_exists($class)) {
+                throw new LogicException("{$file->getPathname()} does not declare $class");
             }
+            $classes[$class] = [$class];
         }
         ksort($classes);
 

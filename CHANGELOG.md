@@ -23,12 +23,11 @@ README.
 - `Common\BitMatrix` is `final`: it can no longer be extended nor mocked. Internal classes `BitStringFormatter`,
   `BottomLeftVersionInfoPositions` and `HorizontalFormatInfoPositions` are `final` too, and `BaseCodewordBlocks`, which
   is only extended, is `abstract`. A test checks that every class of `src/` is `final` or `abstract`.
-- `SECURITY.md`: security fixes are released for 2.x only.
 
 ### Added
 - `Exception\QrCodeExceptionInterface`, implemented by every exception of the library: catch it to handle them all. A
   test checks that every exception implements it.
-- Security: `SECURITY.md` (supported versions, private reporting through GitHub), Dependabot updates for the
+- Security: `SECURITY.md` (2.x supported, private reporting through GitHub), Dependabot updates for the
   Composer dependencies and the GitHub Actions, and a `composer audit` step in CI. The actions are pinned to commit
   hashes.
 - Tests: `RoundTripTest` writes texts of every data mode to PNG and JPEG files (quality down to 30) at the four error
