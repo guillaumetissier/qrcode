@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-23
+
+### Fixed
+- Runtime dependencies: `monolog/monolog` and `guillaumetissier/maths` were required but never used. They are no
+  longer installed. `psr/log` (`^2.0 || ^3.0`), whose interfaces the library implements, is now required directly
+  instead of through Monolog. A project that uses Monolog without requiring it must now require it itself.
+
 ## [1.4.0] - 2026-12-23
 
 ### Added
