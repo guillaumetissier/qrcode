@@ -40,6 +40,6 @@
         "stan": "phpstan analyse src tests --level=max",
         "cs-check": "phpcs src tests --standard=PSR12",
         "cs-fix": "phpcbf src tests --standard=PSR12",
-        "post-install-cmd": "@php scripts/install-git-hooks.php"
+        "install-hooks": "@php scripts/install-git-hooks.php"
     }
 }
