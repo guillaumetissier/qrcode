@@ -424,6 +424,12 @@ composer test
 vendor/bin/phpunit
 ```
 
+To run them before each commit, install the `pre-commit` Git hook once in your clone:
+
+```bash
+composer install-hooks
+```
+
 ## Static Analysis
 
 ```bash

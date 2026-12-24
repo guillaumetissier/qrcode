@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Installs the Git hooks of the project in a local clone: run by Composer after "composer install".
+ * Installs the Git hooks of the project in a local clone: run it once with "composer install-hooks".
  * An existing hook is kept, and nothing is done outside a Git working copy.
  */
 
