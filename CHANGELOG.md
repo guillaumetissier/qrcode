@@ -5,9 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.1] - 2026-12-24
 
 ### Changed
+- `guillaumetissier/bit-string` 2.x is now accepted, in addition to 1.x (`^1.5 || ^2.0`). The API and the behaviour of
+  this library are the same with both versions.
 - Development: PHPStan 2 (`phpstan/phpstan` `^2.4`) instead of 1, still at level max. Internal types are more precise
   and two checks that could never fail are removed; the behaviour of the public API is unchanged.
 - Development: `actions/checkout` 7 in CI instead of 4.
