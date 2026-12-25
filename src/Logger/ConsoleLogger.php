@@ -69,7 +69,7 @@ final class ConsoleLogger implements LoggerInterface
         };
     }
 
-    private function coloredText(string $text, string $textColor, string $bgColor = null): string
+    private function coloredText(string $text, string $textColor, string $bgColor = 'default'): string
     {
         $colors = [
             'black'   => '30', 'red'    => '31', 'green'  => '32',

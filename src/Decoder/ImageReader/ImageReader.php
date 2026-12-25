@@ -85,7 +85,7 @@ final class ImageReader
         $bytes = '';
         for ($y = 0; $y < $height; $y++) {
             for ($x = 0; $x < $width; $x++) {
-                $bytes .= chr($this->luminance((int) imagecolorat($gdImage, $x, $y)));
+                $bytes .= chr($this->luminance((int) imagecolorat($gdImage, $x, $y)) & 0xFF);
             }
         }
         $this->logger?->output("Image of {$width}×{$height} pixels", ['class' => self::class]);

@@ -50,11 +50,6 @@ final class Image implements CanvasInterface
     {
     }
 
-    public function __destruct()
-    {
-        imagedestroy($this->image);
-    }
-
     /**
      * @param int<0, 255> $red
      * @param int<0, 255> $green

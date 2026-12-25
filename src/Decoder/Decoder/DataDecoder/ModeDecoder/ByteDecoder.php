@@ -18,7 +18,7 @@ final class ByteDecoder implements ModeDecoderInterface
     {
         $bytes = '';
         for ($i = 0; $i < $count; $i++) {
-            $bytes .= chr($reader->readInt(self::BITS_PER_BYTE));
+            $bytes .= chr($reader->readInt(self::BITS_PER_BYTE) & 0xFF);
         }
 
         return $bytes;

@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-25
+
+### Fixed
+- PHP 8.5: generating a QR code no longer raises deprecation notices. `ModeDetector::create()` declares its optional
+  logger with an explicit nullable type, `Image` no longer calls `imagedestroy()`, which has had no effect since
+  PHP 8.0, and `ConsoleLogger` no longer uses `null` as a default color. Behaviour unchanged.
+
+### Changed
+- Development: PHPStan also passes when it runs on PHP 8.5, where `chr()` only accepts values from 0 to 255.
+
 ## [2.0.1] - 2026-12-24
 
 ### Changed

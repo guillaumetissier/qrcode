@@ -86,7 +86,7 @@ class BinarizerTest extends TestCase
     #[DataProvider('dataBinarizeLocallyUniform')]
     public function testBinarizeLocallyUniform(int $width, int $height, int $luminance): void
     {
-        $image = new LuminanceImage($width, $height, str_repeat(chr($luminance), $width * $height));
+        $image = new LuminanceImage($width, $height, str_repeat(chr($luminance & 0xFF), $width * $height));
 
         $binary = Binarizer::create()->binarizeLocally($image);
 
@@ -123,7 +123,7 @@ class BinarizerTest extends TestCase
             for ($x = 0; $x < $width; $x++) {
                 $dark = (intdiv($x, 6) + intdiv($y, 6)) % 2 === 0;
                 $lighting = 1.0 - 0.75 * $x / ($width - 1);
-                $bytes .= chr((int) round(($dark ? 80 : 240) * $lighting));
+                $bytes .= chr((int) round(($dark ? 80 : 240) * $lighting) & 0xFF);
                 $expected .= $dark ? '1' : '0';
             }
         }
