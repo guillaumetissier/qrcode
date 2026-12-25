@@ -13,7 +13,7 @@ final class ModeDetector implements ModeDetectorInterface
 {
     private ?string $data = null;
 
-    public static function create(IOLoggerInterface $logger = null): self
+    public static function create(?IOLoggerInterface $logger = null): self
     {
         return new self($logger);
     }
